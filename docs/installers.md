@@ -198,8 +198,9 @@ Model, output-style, and artifact defaults are repo-owned and overwritten on
 each install unless `PT_KEEP_MODEL=1`:
 
 - Claude: `opus` + `modelSettings.opus.effortLevel: high` +
-  `switchModelsOnFlag` + `outputStyle: Concise` (requires Claude Code v2.1.237
-  or later) + `enableArtifact: false`.
+  `modelSettings.opus.autoCompactWindow: 1000000` + `switchModelsOnFlag` +
+  `outputStyle: Concise` (requires Claude Code v2.1.237 or later) +
+  `enableArtifact: false`.
 - Copilot: `auto`.
 
 `enableArtifact: false` turns off the Artifact tool, which publishes HTML pages

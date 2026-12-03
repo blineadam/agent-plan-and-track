@@ -12,6 +12,7 @@ machine that has drifted. What each default does depends on the harness:
 | --- | --- | --- |
 | Claude Code | `model: opus` | Opus in every mode |
 | Claude Code | `modelSettings.opus.effortLevel: high` | Hold Opus at high effort (Opus 5.5 defaults to medium) |
+| Claude Code | `modelSettings.opus.autoCompactWindow: 1000000` | Compact Opus at its full 1M window (2.1.334 defaults to about 400K) |
 | Claude Code | `switchModelsOnFlag: true` | Switch models on a safety flag instead of stopping |
 | Claude Code | `outputStyle: Concise` | Trim narration in responses (needs Claude Code v2.1.237+) |
 | Claude Code | `enableArtifact: false` | Drop the Artifact tool, and its always-on schema, from sessions |
@@ -23,8 +24,8 @@ toggle against the Claude Code settings documentation and covers what turning
 artifacts back on takes.
 
 Install with `PT_KEEP_MODEL=1` to keep a machine's existing Claude and Copilot
-model, Opus effort level, output-style, and artifact settings, including
-`switchModelsOnFlag`, instead of overwriting them. The Codex plan-mode effort
+model, Opus effort level, Opus auto-compact window, output-style, and artifact
+settings, including `switchModelsOnFlag`, instead of overwriting them. The Codex plan-mode effort
 still updates.
 
 ## Tiered subagents
