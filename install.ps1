@@ -784,6 +784,15 @@ function Install-Claude {
   # describe ID keys. A level saved with /effort lands under the model ID and
   # outranks this entry.
   Set-JsonPath $settings @('modelSettings', 'opus', 'effortLevel') 'high' 'opus effort' -Keep
+  # Repo-owned Opus auto-compact window, re-asserted on every install (PT_KEEP_MODEL=1
+  # keeps an existing per-machine choice): Claude Code 2.1.334 moved Opus's default
+  # auto-compact threshold to about 400K tokens, so this entry holds compaction at the
+  # full 1M window. See
+  # https://code.claude.com/docs/en/settings-reference#modelsettings (needs Claude
+  # Code v2.1.288 or later). Keyed by the opus alias like the effort entry above; a
+  # window saved with /autocompact or /config lands under the model ID and outranks
+  # this entry.
+  Set-JsonPath $settings @('modelSettings', 'opus', 'autoCompactWindow') 1000000 'opus compact' -Keep
   # Repo-owned output-style default, re-asserted on every install (PT_KEEP_MODEL=1
   # keeps an existing per-machine choice): Concise trims narration in responses.
   # Requires Claude Code v2.1.237 or later; installing over an older CLI leaves
