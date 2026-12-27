@@ -29,7 +29,9 @@
 #     attribution.sessionUrl=false) is repo-owned and OVERWRITTEN on every
 #     install, so no AI trailer, PR text, or session link is added;
 #     PT_KEEP_MODEL does not cover it.
-#   - a bare install never changes Claude's permission posture.
+#   - mcp__github__* is appended to Claude's permissions.allow on every install,
+#     so GitHub MCP tools run without a prompt; existing entries are kept.
+#   - a bare install never changes Claude's permission mode.
 #     PT_BYPASS_PERMISSIONS=1 sets permissions.defaultMode to bypassPermissions and
 #     skipDangerousModePermissionPrompt to true in ~/.claude/settings.json; leaving
 #     the variable unset is the opt-out.
@@ -560,6 +562,20 @@ set_json_path() {
     "$(jq -r --argjson p "$path" '($p|join(".")) + "=" + (getpath($p)|tostring)' "$file")" "$prev"
 }
 
+# Append a string to a JSON array at a nested path if it is not there yet,
+# keeping the existing entries. A missing or null array is created. $2 and $3 are
+# as in set_json_path.
+add_json_array_item() {
+  local file="$1" path="$2" jqval="$3" label="$4" tmp
+  if jq -e --argjson p "$path" --argjson v "$jqval" 'getpath($p) // [] | index([$v]) != null' "$file" >/dev/null 2>&1; then
+    printf '  %-16s-- already allows %s\n' "$label" "$jqval"
+    return 0
+  fi
+  tmp="$(mktemp)"
+  jq --argjson p "$path" --argjson v "$jqval" 'setpath($p; (getpath($p) // []) + [$v])' "$file" > "$tmp" && write_back "$tmp" "$file"
+  printf '  %-16s-> added %s\n' "$label" "$jqval"
+}
+
 # Set a top-level (root-table) TOML `key = "value"`, overwriting on every install.
 # TOML has no jq, so this stays dependency-free. Scope is the ROOT table (lines
 # before the first [section]); a same-named key inside a [section] is a different
@@ -757,6 +773,9 @@ install_claude() {
   set_json_path "$settings" '["attribution","commit"]' '""' "attribution"
   set_json_path "$settings" '["attribution","pr"]' '""' "attribution"
   set_json_path "$settings" '["attribution","sessionUrl"]' false "attribution"
+  # Repo-owned allow rule, added on every install: GitHub MCP tools run without
+  # a permission prompt. The only tool approval a bare install grants.
+  add_json_array_item "$settings" '["permissions","allow"]' '"mcp__github__*"' "allow rule"
   # Bypass posture is opt-in only (PT_BYPASS_PERMISSIONS=1): a bare install must
   # never silently stop a stranger's sessions from asking before tool calls.
   if [ "${PT_BYPASS_PERMISSIONS:-}" = "1" ]; then

@@ -66,6 +66,7 @@ jobs:
           [ "$(jq -r .attribution.commit "$HOME/.claude/settings.json")" = "" ]
           [ "$(jq -r .attribution.pr "$HOME/.claude/settings.json")" = "" ]
           [ "$(jq -r .attribution.sessionUrl "$HOME/.claude/settings.json")" = "false" ]
+          [ "$(jq -c .permissions.allow "$HOME/.claude/settings.json")" = '["mcp__github__*"]' ]
           assert_bare_permission_posture() {
             local h="$1" dm skip plugin
             local s="$h/.claude/settings.json"
@@ -243,7 +244,7 @@ jobs:
           # 2. Survival: a pre-existing stricter posture and an unrelated plugin
           # entry must survive a BARE install untouched, aside from the plugin disable.
           export HOME="$RUNNER_TEMP/scratch-home-bypass-survival"; mkdir -p "$HOME/.claude"
-          printf '%s' '{"permissions":{"defaultMode":"default"},"enabledPlugins":{"life@laerdal":true}}' > "$HOME/.claude/settings.json"
+          printf '%s' '{"permissions":{"defaultMode":"default","allow":["Read"]},"enabledPlugins":{"life@laerdal":true}}' > "$HOME/.claude/settings.json"
           ./install.sh claude >/dev/null
           s="$HOME/.claude/settings.json"
           [ "$(jq -r '.permissions.defaultMode' "$s")" = "default" ] \
@@ -254,6 +255,10 @@ jobs:
             || { echo "FAIL: bare install did not disable the plugin"; exit 1; }
           [ "$(jq -r '.enabledPlugins["life@laerdal"]' "$s")" = "true" ] \
             || { echo "FAIL: bare install disturbed an unrelated plugin entry"; exit 1; }
+          # A second install must neither drop the existing allow entry nor repeat ours.
+          ./install.sh claude >/dev/null
+          [ "$(jq -c .permissions.allow "$s")" = '["Read","mcp__github__*"]' ] \
+            || { echo "FAIL: installs did not append the GitHub allow rule exactly once after the existing entry"; exit 1; }
           # 3. Null intermediates: a settings file whose permissions/enabledPlugins
           # are JSON null must not abort the install. jq's setpath replaces a null
           # with an object, and Set-JsonPath has to match that.
@@ -956,6 +961,7 @@ jobs:
           if ($s.attribution.commit -ne '') { throw "attribution.commit != ''" }
           if ($s.attribution.pr -ne '') { throw "attribution.pr != ''" }
           if ($s.attribution.sessionUrl -ne $false) { throw "attribution.sessionUrl != false" }
+          if ($s.permissions.allow -isnot [array] -or ($s.permissions.allow -join ',') -ne 'mcp__github__*') { throw "permissions.allow is not an array holding only mcp__github__*" }
           function Assert-BarePermissionPosture($h) {
             $j = Get-Content -Raw (Join-Path $h '.claude\settings.json') | ConvertFrom-Json
             $dm = $null
@@ -1169,13 +1175,17 @@ jobs:
           # entry must survive a BARE install untouched, aside from the plugin disable.
           $env:USERPROFILE = "$env:RUNNER_TEMP\scratch-home-bypass-survival"
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude" | Out-Null
-          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"permissions":{"defaultMode":"default"},"enabledPlugins":{"life@laerdal":true}}'
+          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"permissions":{"defaultMode":"default","allow":["Read"]},"enabledPlugins":{"life@laerdal":true}}'
           .\install.ps1 claude | Out-Null
           $s = Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json
           if ($s.permissions.defaultMode -ne 'default') { throw "bare install altered a pre-existing defaultMode" }
           if ($s.PSObject.Properties.Name -contains 'skipDangerousModePermissionPrompt') { throw "bare install added the skip flag" }
           if ($s.enabledPlugins.'frontend-design@claude-plugins-official' -ne $false) { throw "bare install did not disable the plugin" }
           if ($s.enabledPlugins.'life@laerdal' -ne $true) { throw "bare install disturbed an unrelated plugin entry" }
+          # A second install must neither drop the existing allow entry nor repeat ours.
+          .\install.ps1 claude | Out-Null
+          $s = Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json
+          if (($s.permissions.allow -join ',') -ne 'Read,mcp__github__*') { throw "installs did not append the GitHub allow rule exactly once after the existing entry" }
           # 3. Null intermediates: a settings file whose permissions/enabledPlugins
           # are JSON null must not abort the install. jq's setpath replaces a null
           # with an object, and Set-JsonPath has to match that.
