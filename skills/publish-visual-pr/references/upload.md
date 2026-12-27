@@ -5,17 +5,20 @@ Read this before uploading the settled-head crops and editing the PR body.
 ## With `gh pr edit --attach`
 
 This needs `gh` 2.99.0 or newer, a repository on GitHub.com or GitHub Enterprise Cloud, and write
-access to the repository the PR targets. Otherwise use the fallback below.
+access to the repository the PR targets. Without one of them, or when `gh` refuses the upload, use
+the fallback below.
 
 1. Save the PR's current body to a file in the folder that holds the crops, and add the
    `### Screenshots` section to that copy. Write each image as `![<alt text>](./<file>.png)`, inside
    the cells of a two-column Before/After table. Only this form is replaced with the uploaded
    address. An `<img src="./<file>.png">` is left as it is and the picture lands at the end of the
    body instead.
-2. Upload and update in one command, with one `--attach` per crop (at most 50):
+2. Upload and update in one command, with one `--attach` per crop (at most 50). Run it from inside
+   that folder and name the repository, so the files match the references whichever directory `gh`
+   resolves them against:
 
    ```bash
-   gh pr edit <number> --body-file <folder>/body.md --attach <folder>/before.png --attach <folder>/after.png
+   cd <folder> && gh pr edit <number> --repo <host>/<base-owner>/<repo> --body-file body.md --attach ./before.png --attach ./after.png
    ```
 
    A nonzero exit can still have changed the body with the files that did upload, so read the body
