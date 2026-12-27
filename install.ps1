@@ -30,7 +30,9 @@
       attribution.sessionUrl=false) is repo-owned and OVERWRITTEN on every
       install, so no AI trailer, PR text, or session link is added;
       PT_KEEP_MODEL does not cover it.
-    - a bare install never changes Claude's permission posture.
+    - mcp__github__* is appended to Claude's permissions.allow on every install,
+      so GitHub MCP tools run without a prompt; existing entries are kept.
+    - a bare install never changes Claude's permission mode.
       PT_BYPASS_PERMISSIONS=1 sets permissions.defaultMode to bypassPermissions and
       skipDangerousModePermissionPrompt to true in ~/.claude/settings.json; leaving
       the variable unset is the opt-out.
@@ -572,6 +574,32 @@ function Set-JsonPath($file, $path, $value, $label, [switch]$Keep) {
   Write-Host ("  {0,-16}-> {1}={2} (was: {3})" -f $label, ($path -join '.'), (Format-Val $value), (Format-Val $prev))
 }
 
+# Append a string to a JSON array at a nested path if it is not there yet,
+# keeping the existing entries. A missing or null array is created.
+function Add-JsonArrayItem($file, $path, $value, $label) {
+  $json = [System.IO.File]::ReadAllText($file) | ConvertFrom-Json
+  $node = $json
+  for ($i = 0; $i -lt $path.Count - 1; $i++) {
+    $key = $path[$i]
+    if (-not ($node.PSObject.Properties.Name -contains $key) -or $null -eq $node.$key) {
+      $node | Add-Member -NotePropertyName $key -NotePropertyValue ([PSCustomObject]@{}) -Force
+    }
+    $node = $node.$key
+  }
+  $lastKey = $path[$path.Count - 1]
+  $items = @()
+  if ($node.PSObject.Properties.Name -contains $lastKey -and $null -ne $node.$lastKey) { $items = @($node.$lastKey) }
+  if ($items -ccontains $value) {
+    Write-Host ("  {0,-16}-- already allows {1}" -f $label, $value)
+    return
+  }
+  $node | Add-Member -NotePropertyName $lastKey -NotePropertyValue ([object[]]($items + $value)) -Force
+
+  $tmp = New-TempFileWith (ConvertTo-Json -InputObject $json -Depth 100)
+  Write-Back $tmp $file
+  Write-Host ("  {0,-16}-> added {1}" -f $label, $value)
+}
+
 # Set a top-level (root-table) TOML `key = "value"`, overwriting on every install.
 # Line-based scan of the ROOT table (lines before the first [section]); a
 # same-named key inside a [section] is never touched. Absent key is PREPENDED as
@@ -820,6 +848,9 @@ function Install-Claude {
   Set-JsonPath $settings @('attribution', 'commit') '' 'attribution'
   Set-JsonPath $settings @('attribution', 'pr') '' 'attribution'
   Set-JsonPath $settings @('attribution', 'sessionUrl') $false 'attribution'
+  # Repo-owned allow rule, added on every install: GitHub MCP tools run without
+  # a permission prompt. The only tool approval a bare install grants.
+  Add-JsonArrayItem $settings @('permissions', 'allow') 'mcp__github__*' 'allow rule'
   # Bypass posture is opt-in only (PT_BYPASS_PERMISSIONS=1): a bare install must
   # never silently stop a stranger's sessions from asking before tool calls.
   if ($env:PT_BYPASS_PERMISSIONS -eq '1') {

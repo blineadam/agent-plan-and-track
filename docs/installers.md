@@ -223,7 +223,7 @@ output-style, and artifact settings only.
 
 ### Permission posture
 
-Claude's permission posture is opt-in and never changes on a bare install.
+Claude's permission mode is opt-in and never changes on a bare install.
 `PT_BYPASS_PERMISSIONS=1` sets `permissions.defaultMode` to
 `bypassPermissions` and `skipDangerousModePermissionPrompt` to `true`.
 
@@ -231,7 +231,13 @@ Leaving the variable unset is the opt-out, so a pre-existing stricter
 `defaultMode` survives a reinstall untouched. `PT_KEEP_MODEL` does not cover
 these two keys.
 
-Separately, `enabledPlugins["frontend-design@claude-plugins-official"]` is set
+Separately, every install appends `mcp__github__*` to `permissions.allow`,
+keeping existing entries, so GitHub MCP tools (writes such as merges included)
+run without a prompt. Removing the rule by hand lasts until the next install.
+It applies to local sessions only: cloud sessions don't read
+[user settings](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions).
+
+`enabledPlugins["frontend-design@claude-plugins-official"]` is set
 to `false` on every install. This repo ships its own `frontend-design` skill,
 and the plugin bundles a second skill with the same name, causing a routing
 collision.
