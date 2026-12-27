@@ -33,6 +33,6 @@ intermediate reasoning, and preferences stated only in chat do not.
 ## Claude Code hook
 
 Claude installs also register `~/.claude/scripts/suggest-compact.js`, which
-nudges when real context size passes a window-scaled threshold. Tune with
+nudges when real context size passes a token threshold. Tune with
 `COMPACT_CONTEXT_THRESHOLD` (`0` disables) and `COMPACT_CONTEXT_INTERVAL`;
 defaults are in the installed header.
