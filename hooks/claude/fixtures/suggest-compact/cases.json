@@ -20,55 +20,57 @@
     },
     {
       "id": "context-above-threshold-nudges",
-      "calls": [{ "tokens": 130000, "repeat": 1 }],
+      "calls": [{ "tokens": 500000, "repeat": 1 }],
       "nudgeCalls": [1],
-      "match": "Context ~130k tokens; consider /compact"
+      "match": "Context ~500k tokens \\(50% of 1M window\\); consider /compact"
     },
     {
       "id": "context-below-threshold-silent",
-      "calls": [{ "tokens": 119999, "repeat": 1 }],
+      "calls": [{ "tokens": 499999, "repeat": 1 }],
       "nudgeCalls": []
     },
     {
       "id": "context-same-bucket-nudges-once",
-      "calls": [{ "tokens": 130000, "repeat": 3 }],
+      "calls": [{ "tokens": 510000, "repeat": 3 }],
       "nudgeCalls": [1]
     },
     {
       "id": "context-next-interval-renudges",
       "calls": [
-        { "tokens": 130000, "repeat": 1 },
-        { "tokens": 190000, "repeat": 1 }
+        { "tokens": 510000, "repeat": 1 },
+        { "tokens": 599999, "repeat": 1 },
+        { "tokens": 600000, "repeat": 1 }
       ],
-      "nudgeCalls": [1, 2],
-      "match": "Context ~190k tokens"
+      "nudgeCalls": [1, 3],
+      "match": "Context ~600k tokens"
     },
     {
-      "id": "context-proven-1m-window-uses-higher-threshold",
+      "id": "context-shrink-after-compact-renudges",
       "calls": [
-        { "tokens": 240000, "repeat": 1 },
-        { "tokens": 260000, "repeat": 1 }
+        { "tokens": 710000, "repeat": 1 },
+        { "tokens": 60000, "repeat": 1 },
+        { "tokens": 510000, "repeat": 1 }
       ],
-      "nudgeCalls": [2],
-      "match": "Context ~260k tokens \\(26% of 1M window\\)"
+      "nudgeCalls": [1, 3],
+      "match": "Context ~510k tokens"
     },
     {
       "id": "context-threshold-env-override",
       "env": { "COMPACT_CONTEXT_THRESHOLD": "50000" },
       "calls": [{ "tokens": 60000, "repeat": 1 }],
       "nudgeCalls": [1],
-      "match": "Context ~60k tokens"
+      "match": "Context ~60k tokens; consider /compact"
     },
     {
       "id": "context-threshold-zero-disables",
       "env": { "COMPACT_CONTEXT_THRESHOLD": "0" },
-      "calls": [{ "tokens": 400000, "repeat": 1 }],
+      "calls": [{ "tokens": 600000, "repeat": 1 }],
       "nudgeCalls": []
     },
     {
       "id": "subagent-call-skipped",
       "subagent": true,
-      "calls": [{ "tokens": 130000, "repeat": 1 }],
+      "calls": [{ "tokens": 510000, "repeat": 1 }],
       "nudgeCalls": []
     }
   ]

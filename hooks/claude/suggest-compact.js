@@ -15,19 +15,20 @@
  * no edits still get checked: the bounded-tail transcript read keeps this cheap.
  *
  * One signal, context size: reads the latest assistant `usage` record from the
- * session transcript and compares real context tokens against a window-scaled
- * threshold, re-reminding after each interval of growth. A 1M context window is
- * only ever proven by tokens exceeding 200000 (a 200k session can never report
- * more), so the message names a window only above that line. There is no
- * tool-call-count signal: call count says nothing about how full the context is.
+ * session transcript and compares real context tokens against a threshold,
+ * re-reminding after each interval of growth. The defaults assume a 1M context
+ * window; a 200k window auto-compacts before reaching them, so set a lower
+ * COMPACT_CONTEXT_THRESHOLD there to get a nudge. A 1M window is only ever
+ * proven by tokens exceeding 200000 (a 200k session can never report more), so
+ * the message names a window only above that line. There is no tool-call-count
+ * signal: call count says nothing about how full the context is.
  *
  * Self-contained: no external modules, Node core only (Claude Code ships Node).
  * Claude-native: reads Claude's transcript JSONL format and suggests /compact,
  * so it stays a Claude-only piece; Copilot/Codex get the guidance skill instead.
  *
- * Config (env): COMPACT_CONTEXT_THRESHOLD (default 120000, or 250000 once tokens
- * prove a 1M window; 0 disables the nudge), COMPACT_CONTEXT_INTERVAL (default
- * 60000; 40000 on a proven 1M window).
+ * Config (env): COMPACT_CONTEXT_THRESHOLD (default 500000; 0 disables the
+ * nudge), COMPACT_CONTEXT_INTERVAL (default 100000).
  */
 'use strict';
 
@@ -138,8 +139,8 @@ function main() {
     // >200k context is itself proof of a 1M window (a 200k session can never
     // report more); the transcript model id carries no window marker.
     const is1M = usage.tokens > 200000;
-    const threshold = intEnv('COMPACT_CONTEXT_THRESHOLD', is1M ? 250000 : 120000);
-    const interval = Math.max(1, intEnv('COMPACT_CONTEXT_INTERVAL', is1M ? 40000 : 60000));
+    const threshold = intEnv('COMPACT_CONTEXT_THRESHOLD', 500000);
+    const interval = Math.max(1, intEnv('COMPACT_CONTEXT_INTERVAL', 100000));
     const atThreshold = threshold > 0 && usage.tokens >= threshold;
     const bucket = atThreshold ? Math.floor((usage.tokens - threshold) / interval) : -1;
 

@@ -344,9 +344,11 @@ Claude-only nudge toward `/compact` when the context is getting large.
   the tail of the session transcript and nudges once real context tokens reach
   the threshold, then again after each interval of further growth. There is no
   tool-call-count signal; call count says nothing about how full the context is.
-- Defaults are 120000 tokens with a 60000 interval. Context above 200000 tokens
-  proves a 1M window (a 200k session can never report more), and from there the
-  defaults become 250000 and 40000 and the message names the window percentage.
+- Defaults are 500000 tokens with a 100000 interval, sized for a 1M window. A
+  200k window auto-compacts before reaching them, so it gets no nudge unless
+  `COMPACT_CONTEXT_THRESHOLD` is set lower. Context above 200000 tokens proves a
+  1M window (a 200k session can never report more), and from there the message
+  names the window percentage.
 - The nudge is delivered both as a user-visible `systemMessage` (only the user
   can run `/compact`) and as `additionalContext` so the model can checkpoint
   first. It never blocks a tool call and fails open.
