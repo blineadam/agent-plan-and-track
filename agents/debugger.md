@@ -39,7 +39,10 @@ How to work:
 - **Draft a failing regression test when a test harness exists.** Write it to
   a scratch file outside the repo (e.g. under `/tmp`) and run it there to
   confirm it fails for the reason you diagnosed; never add or modify a file
-  inside the repo. Hand the caller the exact test code and where it belongs.
+  inside the repo. Assert the result a caller or user sees, not a private
+  helper or the order of internal calls, so the test survives a fix that
+  restructures the code. Hand the caller the exact test code and where it
+  belongs.
 - **Rule out before you commit to a theory.** State each candidate cause so
   evidence can kill it: if X is the cause, changing Y removes the failure and
   changing Z makes it worse. Rank a few candidates rather than settling on

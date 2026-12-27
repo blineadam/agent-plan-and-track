@@ -29,6 +29,13 @@ Before the **first edit to any file in a session**, present these facts:
    to the .tasks/todo.md plan (or invoke plan-and-track first). If this edit
    doesn't need one, say why.
 
+When the change could break something outside the file, also name the one
+fact its safety rests on ("no caller passes null here", "both sides use
+milliseconds") and prove it by running the real code: an existing test, a
+short script, or the app. A search shows who calls the code, not what happens
+when they do. If running it isn't practical, say what you read instead and
+call the fact unproven.
+
 Before **creating a new file**:
 
 1. Name the file(s) and line(s) that will call the new file.
