@@ -4,6 +4,9 @@ Read this before uploading the settled-head crops and editing the PR body.
 
 ## With `gh pr edit --attach`
 
+This needs `gh` 2.99.0 or newer and a repository on GitHub.com or GitHub Enterprise Cloud. Otherwise
+use the fallback below.
+
 1. Save the PR's current body to a file in the folder that holds the crops, and add the
    `### Screenshots` section to that copy. Write each image as `![<alt text>](./<file>.png)`, inside
    the cells of a two-column Before/After table. Only this form is replaced with the uploaded
@@ -23,16 +26,16 @@ Read this before uploading the settled-head crops and editing the PR body.
 4. Set the sizes: in the copy you read back, turn each uploaded image into
    `<img width="<w>" height="<h>" alt="<alt text>" src="<address>" />` and run
    `gh pr edit <number> --body-file <file>` again, this time without `--attach`. Use the CSS size,
-   which is half the pixel size for a scale-2 crop, and the same size for both images of a pair.
+   which for a scale-2 crop is half the PNG's pixel size (`file <crop>` prints it), and the same size
+   for both images of a pair.
 5. Check that GitHub serves each one: `gh api --silent <address>` exits 0.
 
 Give paired images descriptive alt text.
 
 ## Fallback: the browser
 
-For a `gh` older than 2.99.0 or a host without attachments. It needs an installed browser MCP and a
-GitHub tab signed in as the user. Select one that exists, or open GitHub's login page and pause
-while the user signs in.
+This needs an installed browser MCP and a GitHub tab signed in as the user. Select one that exists,
+or open GitHub's login page and pause while the user signs in.
 
 - On the draft PR page, upload the crops through the comment form's "Paste, drop, or click to add
   files" button: the real file input is hidden, so the upload tool needs the visible button.
