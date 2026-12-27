@@ -4,8 +4,8 @@ Read this before uploading the settled-head crops and editing the PR body.
 
 ## With `gh pr edit --attach`
 
-This needs `gh` 2.99.0 or newer and a repository on GitHub.com or GitHub Enterprise Cloud. Otherwise
-use the fallback below.
+This needs `gh` 2.99.0 or newer, a repository on GitHub.com or GitHub Enterprise Cloud, and write
+access to the repository the PR targets. Otherwise use the fallback below.
 
 1. Save the PR's current body to a file in the folder that holds the crops, and add the
    `### Screenshots` section to that copy. Write each image as `![<alt text>](./<file>.png)`, inside
@@ -21,8 +21,8 @@ use the fallback below.
    A nonzero exit can still have changed the body with the files that did upload, so read the body
    back before running it again.
 3. Read the body back with `gh pr view <number> --json body --jq .body`. Every `./<file>.png` must
-   now be a `https://github.com/user-attachments/assets/...` address, with nothing appended at the
-   end.
+   now be a `https://<host>/user-attachments/assets/...` address, where the host is `github.com` or
+   the Enterprise Cloud tenant's own, with nothing appended at the end.
 4. Set the sizes: in the copy you read back, turn each uploaded image into
    `<img width="<w>" height="<h>" alt="<alt text>" src="<address>" />` and run
    `gh pr edit <number> --body-file <file>` again, this time without `--attach`. Use the CSS size,

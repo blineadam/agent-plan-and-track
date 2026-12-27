@@ -24,10 +24,15 @@ the user to run `gh auth login` and complete GitHub's browser, SSO, passkey, or 
 then rerun `gh auth status`. Never ask the user to paste a password,
 token, or one-time code into chat.
 
-Check the upload route now rather than after the review: `gh pr edit --help` must list `--attach`
-(added in `gh` 2.99.0), and the repository must be on GitHub.com or GitHub Enterprise Cloud. When
-either fails, tell the user, and use the browser fallback in
-[references/upload.md](references/upload.md) unless they would rather upgrade `gh`.
+Check the upload route now rather than after the review. `gh pr edit --attach` needs all three:
+
+- `gh pr edit --help` lists `--attach` (added in `gh` 2.99.0);
+- the repository is on GitHub.com or GitHub Enterprise Cloud, not Enterprise Server;
+- `gh repo view <base-owner>/<repo> --json viewerPermission` says `WRITE`, `MAINTAIN`, or `ADMIN` for
+  the repository the PR targets, which a contributor working from a fork usually lacks.
+
+When one is missing, tell the user which, and plan on the browser fallback in
+[references/upload.md](references/upload.md). Upgrading `gh` only fixes the first.
 
 Read the repository's contribution guide, PR template, and release instructions. Use the PR's base
 branch, defaulting to `main`, and record the comparison revisions:
