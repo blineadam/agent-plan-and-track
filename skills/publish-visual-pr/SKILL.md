@@ -1,6 +1,6 @@
 ---
 name: publish-visual-pr
-description: Prepare and publish GitHub UI pull requests using the installed yeet skill and browser MCP, with deterministic main-vs-head screenshots uploaded after Copilot review settles. Use when reviewers need visual proof in a polished PR body. Do not use for nonvisual PRs or as authorization to push or publish.
+description: Prepare and publish GitHub UI pull requests using the installed yeet skill, with deterministic main-vs-head screenshots uploaded after Copilot review settles. Use when reviewers need visual proof in a polished PR body. Do not use for nonvisual PRs or as authorization to push or publish.
 ---
 
 # Publish a visual PR
@@ -12,9 +12,10 @@ verified.
 Preparing the body and screenshots does not authorize a push, review request, or PR mutation. Only
 perform those actions when the user has asked to publish or update the PR.
 
-Assume `git`, GitHub CLI, [[yeet]], Node, and the browser or computer-use MCP are already installed.
+Assume `git`, GitHub CLI, [[yeet]], and Node are already installed.
 The capture runner also needs the `playwright` package and its Chromium build resolvable (section 3). Use their existing commands and flows. Do not
-install substitutes or replace the upload workflow with a different GitHub API or CLI path.
+install substitutes. Screenshots go up with `gh pr edit --attach` (section 5); don't host them on a
+branch, a gist, or another site.
 
 ## 1. Authenticate and define the evidence
 
@@ -23,10 +24,18 @@ the user to run `gh auth login` and complete GitHub's browser, SSO, passkey, or 
 then rerun `gh auth status`. Never ask the user to paste a password,
 token, or one-time code into chat.
 
-The screenshot upload uses a logged-in GitHub browser session through the installed browser MCP.
-Select an existing authenticated GitHub tab when one exists. Otherwise open GitHub's login page and
-pause while the user completes authentication. Confirm the PR page loads as the signed-in user
-before relying on its file input.
+Check the upload route now rather than after the review, for the usual reasons `gh pr edit --attach`
+can't be used:
+
+- `gh pr edit --help` lists `--attach` (added in `gh` 2.99.0);
+- the repository is on GitHub.com or GitHub Enterprise Cloud, not Enterprise Server;
+- `gh repo view <host>/<base-owner>/<repo> --json viewerPermission` says `WRITE`, `MAINTAIN`, or
+  `ADMIN` for the repository the PR targets, which a contributor working from a fork usually lacks.
+
+When one is missing, tell the user which, and plan on the browser fallback in
+[references/upload.md](references/upload.md). Upgrading `gh` only fixes the first. `gh` makes the
+final decision when it uploads, so a refusal in section 5 for any other reason, such as the kind of
+token it is signed in with, also means the fallback.
 
 Read the repository's contribution guide, PR template, and release instructions. Use the PR's base
 branch, defaulting to `main`, and record the comparison revisions:
@@ -91,7 +100,7 @@ NODE_PATH=<dir>/node_modules node ~/.claude/skills/publish-visual-pr/scripts/smo
 ```
 
 It uses headless Playwright only for capture and reports. It does not log into GitHub, edit a pull
-request, or replace the authenticated browser-MCP upload sequence below. `checks.js` and `render.js`
+request, or upload anything. `checks.js` and `render.js`
 in `scripts/` are internal to `smoke.js`; don't invoke them directly.
 
 Use the same conditions on both sides:
@@ -140,16 +149,16 @@ that final check.
 After Copilot review and its fix rounds settle:
 
 1. Confirm the current head SHA and rerun the visual capture at that head.
-2. Use the installed browser MCP to upload the final before/after crops from the draft PR page's
-   comment form, copy the generated image markup, then clear the editor without posting. Read
-   [references/upload.md](references/upload.md) before doing this: it has the button, workspace-root
-   staging, and image-sizing details.
-3. Retrieve the PR's current body, insert a `### Screenshots` section at the end of `## Verification`
-   with Before/After tables, and preserve all existing body content and attachment markup. Update
-   the body through `gh pr edit <number> --body-file <file>`.
-4. Reload the PR page and confirm every image renders, the labels name the recorded base and settled
-   head SHAs, required checks pass, review findings are answered, and no automated-review result is
-   unread.
+2. Retrieve the PR's current body and insert a `### Screenshots` section at the end of
+   `## Verification` with Before/After tables that reference the final crops as local files.
+   Preserve all existing body content and attachment markup.
+3. Upload the crops and update the body in one command, `gh pr edit <number> --body-file <file>
+   --attach <crop> ...`, then set the display sizes in a second edit. Read
+   [references/upload.md](references/upload.md) before doing this: it has the reference format the
+   upload rewrites, the sizing edit, and the fallback.
+4. Read the body back and confirm every image is served, the labels name the recorded base and
+   settled head SHAs, required checks pass, review findings are answered, and no automated-review
+   result is unread.
 5. Mark the PR ready through [[yeet]] (`gh pr ready <number>`) only if section 4's visual check passed
    on the item 1 recapture at this head. Then close the review loop per [[yeet]] step 15, which
    rechecks whether the flip requested a Copilot pass and requests one manually when this head has
