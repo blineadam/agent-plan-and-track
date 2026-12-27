@@ -231,10 +231,13 @@ Leaving the variable unset is the opt-out, so a pre-existing stricter
 `defaultMode` survives a reinstall untouched. `PT_KEEP_MODEL` does not cover
 these two keys.
 
-Separately, every install appends `mcp__github__*` to `permissions.allow`,
-keeping existing entries, so GitHub MCP tools (writes such as merges included)
-run without a prompt. Removing the rule by hand lasts until the next install.
-It applies to local sessions only: cloud sessions don't read
+Separately, every install appends `mcp__claude-code-remote__add_repo` to
+`permissions.deny`, keeping existing entries. Remote Control sessions get that
+tool for attaching a GitHub repository, and it has prompted for approval on a
+machine set to `bypassPermissions`, where
+[allow rules have no effect and deny rules still apply](https://code.claude.com/docs/en/permission-modes).
+Local sessions use `git` and `gh` instead. Removing the rule by hand lasts until
+the next install. Cloud sessions keep the tool, since they don't read
 [user settings](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions).
 
 `enabledPlugins["frontend-design@claude-plugins-official"]` is set

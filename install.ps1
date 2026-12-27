@@ -30,8 +30,9 @@
       attribution.sessionUrl=false) is repo-owned and OVERWRITTEN on every
       install, so no AI trailer, PR text, or session link is added;
       PT_KEEP_MODEL does not cover it.
-    - mcp__github__* is appended to Claude's permissions.allow on every install,
-      so GitHub MCP tools run without a prompt; existing entries are kept.
+    - mcp__claude-code-remote__add_repo is appended to Claude's permissions.deny on
+      every install, so local sessions use git and gh instead of a tool that
+      prompts on each call; existing entries are kept.
     - a bare install never changes Claude's permission mode.
       PT_BYPASS_PERMISSIONS=1 sets permissions.defaultMode to bypassPermissions and
       skipDangerousModePermissionPrompt to true in ~/.claude/settings.json; leaving
@@ -590,7 +591,7 @@ function Add-JsonArrayItem($file, $path, $value, $label) {
   $items = @()
   if ($node.PSObject.Properties.Name -contains $lastKey -and $null -ne $node.$lastKey) { $items = @($node.$lastKey) }
   if ($items -ccontains $value) {
-    Write-Host ("  {0,-16}-- already allows {1}" -f $label, $value)
+    Write-Host ("  {0,-16}-- already has {1}" -f $label, $value)
     return
   }
   $node | Add-Member -NotePropertyName $lastKey -NotePropertyValue ([object[]]($items + $value)) -Force
@@ -848,9 +849,10 @@ function Install-Claude {
   Set-JsonPath $settings @('attribution', 'commit') '' 'attribution'
   Set-JsonPath $settings @('attribution', 'pr') '' 'attribution'
   Set-JsonPath $settings @('attribution', 'sessionUrl') $false 'attribution'
-  # Repo-owned allow rule, added on every install: GitHub MCP tools run without
-  # a permission prompt. The only tool approval a bare install grants.
-  Add-JsonArrayItem $settings @('permissions', 'allow') 'mcp__github__*' 'allow rule'
+  # Repo-owned deny rule, added on every install: add_repo prompts even under
+  # bypassPermissions, where allow rules have no effect, and local sessions reach
+  # GitHub through git and gh. docs/installers.md has the details.
+  Add-JsonArrayItem $settings @('permissions', 'deny') 'mcp__claude-code-remote__add_repo' 'deny rule'
   # Bypass posture is opt-in only (PT_BYPASS_PERMISSIONS=1): a bare install must
   # never silently stop a stranger's sessions from asking before tool calls.
   if ($env:PT_BYPASS_PERMISSIONS -eq '1') {
