@@ -11,7 +11,7 @@ Any time the user corrects course: a rejected approach, a bug you introduced, a 
 
 A question, or displeasure without an established mistake, is not a correction: if no mistake is actually on record, re-derive from the artifact instead of recording (and internalizing) a lesson that never happened.
 
-It also fires without a user correction: the second time you or a subagent you dispatched makes the same mistake, stop treating it as a one-off. Record it, and fix the durable process that produced it (the brief template, the plan step, a lint or check), not just the latest output.
+It also fires without a user correction: the second time you or a subagent you dispatched makes the same mistake, stop treating it as a one-off. Record it, and fix the durable process that produced it, not just the latest output. Take the strongest fix that fits: a structure or type that rules the mistake out, then a lint or CI check that says what to do instead, then a test, and an instruction (a brief template, a plan step, a rule) only when the call needs judgment. Run a new check against the real past mistake and see it fail before trusting it. A check or rule other sessions share is still proposed for approval first.
 
 ## Steps
 
