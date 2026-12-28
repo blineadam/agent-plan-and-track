@@ -2,7 +2,7 @@
 name: planner
 description: "Implementation planning pinned to a deep-reasoning planning tier. Delegate here when a non-trivial task needs a spec before code is written: it explores the codebase and returns an ordered implementation plan naming exact files, steps, verification commands, and risks, detailed enough to hand to a cheaper model. Use when the plan itself is the hard part. For judging a design you already have use architect-reviewer; for carrying a finished spec out use executor. Read-only: plans, never implements."
 model: opus
-effort: xhigh
+effort: high
 tools: Read, Grep, Glob
 ---
 
