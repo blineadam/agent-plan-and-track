@@ -19,7 +19,7 @@
 #     file WITHOUT markers is never modified.
 #   - hooks are merged only if not already installed (Claude/Codex); the Copilot hook
 #     files are repo-owned and overwritten, with a *.bak backup if one differed
-#   - managed defaults (Claude model=opus + Opus effort=high + switchModelsOnFlag +
+#   - managed defaults (Claude model=opus + Opus effort=medium + switchModelsOnFlag +
 #     outputStyle=Concise + enableArtifact=false, Copilot model=auto, Codex
 #     plan_mode_reasoning_effort=xhigh) are repo-owned and OVERWRITTEN on every
 #     install. PT_KEEP_MODEL=1 keeps an existing per-machine model, Opus
@@ -729,15 +729,16 @@ install_claude() {
   set_json_default "$settings" model '"opus"' "model default"
   set_json_default "$settings" switchModelsOnFlag true "safety-switch"
   # Repo-owned Opus effort level, re-asserted on every install (PT_KEEP_MODEL=1
-  # keeps an existing per-machine choice): Opus 5.5 defaults to medium effort and
-  # ignores a top-level effortLevel in user settings, so a per-model entry under
-  # modelSettings is what holds it at high. See
+  # keeps an existing per-machine choice): medium is Opus 5.6's own default and
+  # Anthropic's recommended starting point for it. Opus ignores a top-level
+  # effortLevel in user settings, so this per-model entry under modelSettings is
+  # what resets a machine still holding an earlier level. See
   # https://code.claude.com/docs/en/settings-reference#modelsettings. The entry is
   # keyed by the opus alias rather than a model ID so it follows the alias to newer
   # Opus releases: Claude Code 2.1.306 reads an alias key, though the docs only
   # describe ID keys. A level saved with /effort lands under the model ID and
   # outranks this entry.
-  set_json_path "$settings" '["modelSettings","opus","effortLevel"]' '"high"' "opus effort" keep
+  set_json_path "$settings" '["modelSettings","opus","effortLevel"]' '"medium"' "opus effort" keep
   # Repo-owned Opus auto-compact window, re-asserted on every install (PT_KEEP_MODEL=1
   # keeps an existing per-machine choice): Claude Code 2.1.334 moved Opus's default
   # auto-compact threshold to about 400K tokens, so this entry holds compaction at the

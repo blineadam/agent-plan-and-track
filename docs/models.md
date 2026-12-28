@@ -11,7 +11,7 @@ machine that has drifted. What each default does depends on the harness:
 | Harness | Default | Effect |
 | --- | --- | --- |
 | Claude Code | `model: opus` | Opus in every mode |
-| Claude Code | `modelSettings.opus.effortLevel: high` | Hold Opus at high effort (Opus 5.5 defaults to medium) |
+| Claude Code | `modelSettings.opus.effortLevel: medium` | Run Opus at medium effort, its own default and Anthropic's recommended start |
 | Claude Code | `modelSettings.opus.autoCompactWindow: 1000000` | Compact Opus at its full 1M window (2.1.334 defaults to about 400K) |
 | Claude Code | `switchModelsOnFlag: true` | Switch models on a safety flag instead of stopping |
 | Claude Code | `outputStyle: Concise` | Trim narration in responses (needs Claude Code v2.1.237+) |
@@ -60,21 +60,35 @@ that a same-topic skill cannot guarantee.
 - **`mechanic`** (Haiku) handles already-decided mechanical edits, and
   kicks anything needing a judgment call back to you.
 
-These assignments were measured on 2026-10-13 against cheaper settings, run in
-the [egress sandbox](../skills/skill-activation/references/live-run-egress-proxy.md):
+The `executor` and `researcher` assignments were measured on 2026-10-13
+against cheaper settings, run in the
+[egress sandbox](../skills/skill-activation/references/live-run-egress-proxy.md):
 
 | Agent | Current | Cheaper setting tried | Result | Saving |
 | --- | --- | --- | --- | --- |
 | `executor` | Sonnet, high | Sonnet, medium | Same hidden-test pass rate (100%), slightly more scope creep | About $0.01 per run |
 | `researcher` | Sonnet, high | Sonnet medium; Haiku high; Haiku medium | Sonnet medium scored 0.94 vs 0.99 on fact keys; errors in 2 of 9 answers on Haiku high, 6 of 9 on Haiku medium, 0 of 9 on Sonnet high (each judged twice) | About 15% on Sonnet medium, 90% on Haiku |
-| `planner` | Opus, xhigh | Opus, high | Blinded review scored its plans 7.0 vs 8.7 | About 35% |
 
 Each setting ran three times per task, on tasks drawn from this repo, and a
-single blinded reviewer scored the planner and Haiku outputs, so treat this as
-the bar a change has to beat, not settled proof. To re-measure with
+single blinded reviewer scored the Haiku outputs, so treat this as the bar a
+change has to beat, not settled proof. To re-measure with
 `claude -p --agent`, pass `--effort` explicitly: on Claude Code 2.1.296 that
 mode ignored the agent's frontmatter effort, though a real subagent dispatch
 honored it.
+
+`planner` moved from xhigh to high on 2026-12-27, after a rerun on Opus 5.6 in
+the same sandbox: five plans per setting over three tasks from this repo, each
+scored by two blinded reviewers.
+
+| Effort | Mean score (of 10) | Rubric coverage | Cost per plan | Time per plan |
+| --- | --- | --- | --- | --- |
+| high | 8.1 | 91% | $1.53 | 142s |
+| xhigh | 7.7 | 90% | $1.78 | 194s |
+
+The gap is too small for this sample to show that high plans better, only that
+xhigh showed no gain. It reverses the 2026-10-13 result, taken before Opus 5.6,
+where one blinded reviewer scored high's plans 7.0 and xhigh's 8.7. Codex
+renders the same effort for its planner, which was not measured.
 
 ### Harness mappings and fallbacks
 

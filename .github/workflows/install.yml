@@ -58,7 +58,7 @@ jobs:
             test -f "$f" || { echo "FAIL: missing $f"; exit 1; }
           done
           [ "$(jq -r .model "$HOME/.claude/settings.json")" = "opus" ]
-          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$HOME/.claude/settings.json")" = "high" ]
+          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$HOME/.claude/settings.json")" = "medium" ]
           [ "$(jq -r '.modelSettings["opus"].autoCompactWindow' "$HOME/.claude/settings.json")" = "1000000" ]
           [ "$(jq -r .outputStyle "$HOME/.claude/settings.json")" = "Concise" ]
           [ "$(jq -r .switchModelsOnFlag "$HOME/.claude/settings.json")" = "true" ]
@@ -170,7 +170,7 @@ jobs:
           # Each rendered TOML must actually parse and carry exactly the expected
           # keys and source-tier-derived model/effort pair (existence/count alone
           # doesn't prove the renderer emitted valid or complete output).
-          python3 -c "import glob, os, sys, tomllib; expected_keys={'name','description','model','model_reasoning_effort','sandbox_mode','developer_instructions'}; expected_agents={'architect-reviewer':('gpt-6-astra','high'),'debugger':('gpt-5.6-terra','high'),'executor':('gpt-5.6-terra','high'),'fable-advisor':('gpt-6-astra','high'),'mechanic':('gpt-5.6-luna','medium'),'planner':('gpt-5.6-sol','xhigh'),'researcher':('gpt-5.6-terra','high'),'security-auditor':('gpt-6-astra','high')}; files=sorted(glob.glob(os.path.join(sys.argv[1],'*.toml'))); assert files, 'no Codex agent TOML files found'; parsed={os.path.splitext(os.path.basename(f))[0]:tomllib.load(open(f,'rb')) for f in files}; bad_keys=[(name, sorted(agent.keys())) for name, agent in parsed.items() if set(agent.keys()) != expected_keys]; assert not bad_keys, f'bad TOML key sets: {bad_keys}'; rendered={name:(agent['model'], agent['model_reasoning_effort']) for name, agent in parsed.items()}; assert rendered == expected_agents, f'bad Codex model/effort mappings: {rendered}'; print(f'OK: validated model/effort mappings for {len(parsed)} rendered Codex agents')" "$HOME/.codex/agents"
+          python3 -c "import glob, os, sys, tomllib; expected_keys={'name','description','model','model_reasoning_effort','sandbox_mode','developer_instructions'}; expected_agents={'architect-reviewer':('gpt-6-astra','high'),'debugger':('gpt-5.6-terra','high'),'executor':('gpt-5.6-terra','high'),'fable-advisor':('gpt-6-astra','high'),'mechanic':('gpt-5.6-luna','medium'),'planner':('gpt-5.6-sol','high'),'researcher':('gpt-5.6-terra','high'),'security-auditor':('gpt-6-astra','high')}; files=sorted(glob.glob(os.path.join(sys.argv[1],'*.toml'))); assert files, 'no Codex agent TOML files found'; parsed={os.path.splitext(os.path.basename(f))[0]:tomllib.load(open(f,'rb')) for f in files}; bad_keys=[(name, sorted(agent.keys())) for name, agent in parsed.items() if set(agent.keys()) != expected_keys]; assert not bad_keys, f'bad TOML key sets: {bad_keys}'; rendered={name:(agent['model'], agent['model_reasoning_effort']) for name, agent in parsed.items()}; assert rendered == expected_agents, f'bad Codex model/effort mappings: {rendered}'; print(f'OK: validated model/effort mappings for {len(parsed)} rendered Codex agents')" "$HOME/.codex/agents"
           # A valid user-owned nested [features] table must survive unchanged.
           # The root plan-mode effort is pre-set so a successful Codex install
           # leaves this config byte-for-byte intact while still rendering every role.
@@ -185,7 +185,7 @@ jobs:
           user_config_agent_count="$(ls "$user_config_home/.codex/agents"/*.toml | wc -l | tr -d ' ')"
           [ "$user_config_agent_count" = "$agent_md_count" ] \
             || { echo "FAIL: expected $agent_md_count Codex agent TOML files in user-config home, found $user_config_agent_count"; exit 1; }
-          python3 -c "import glob, os, sys, tomllib; expected_agents={'architect-reviewer':('gpt-6-astra','high'),'debugger':('gpt-5.6-terra','high'),'executor':('gpt-5.6-terra','high'),'fable-advisor':('gpt-6-astra','high'),'mechanic':('gpt-5.6-luna','medium'),'planner':('gpt-5.6-sol','xhigh'),'researcher':('gpt-5.6-terra','high'),'security-auditor':('gpt-6-astra','high')}; files=sorted(glob.glob(os.path.join(sys.argv[1],'*.toml'))); parsed={os.path.splitext(os.path.basename(f))[0]:tomllib.load(open(f,'rb')) for f in files}; rendered={name:(agent['model'], agent['model_reasoning_effort']) for name, agent in parsed.items()}; assert rendered == expected_agents, f'bad Codex model/effort mappings in user-config home: {rendered}'; print(f'OK: validated model/effort mappings for {len(parsed)} rendered Codex agents in user-config home')" "$user_config_home/.codex/agents"
+          python3 -c "import glob, os, sys, tomllib; expected_agents={'architect-reviewer':('gpt-6-astra','high'),'debugger':('gpt-5.6-terra','high'),'executor':('gpt-5.6-terra','high'),'fable-advisor':('gpt-6-astra','high'),'mechanic':('gpt-5.6-luna','medium'),'planner':('gpt-5.6-sol','high'),'researcher':('gpt-5.6-terra','high'),'security-auditor':('gpt-6-astra','high')}; files=sorted(glob.glob(os.path.join(sys.argv[1],'*.toml'))); parsed={os.path.splitext(os.path.basename(f))[0]:tomllib.load(open(f,'rb')) for f in files}; rendered={name:(agent['model'], agent['model_reasoning_effort']) for name, agent in parsed.items()}; assert rendered == expected_agents, f'bad Codex model/effort mappings in user-config home: {rendered}'; print(f'OK: validated model/effort mappings for {len(parsed)} rendered Codex agents in user-config home')" "$user_config_home/.codex/agents"
           # Copilot agents: one rendered file per agents/*.md source.
           copilot_agent_count="$(ls "$HOME/.copilot/agents"/*.agent.md | wc -l | tr -d ' ')"
           [ "$copilot_agent_count" = "$agent_md_count" ] \
@@ -282,12 +282,12 @@ jobs:
           set -euo pipefail
           # 1. Opt-out: PT_KEEP_MODEL=1 must leave a pre-existing managed value alone.
           export HOME="$RUNNER_TEMP/scratch-home-keep-model"; mkdir -p "$HOME/.claude"
-          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"medium","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
+          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
           PT_KEEP_MODEL=1 ./install.sh claude >/dev/null
           s="$HOME/.claude/settings.json"
           [ "$(jq -r .model "$s")" = "sonnet" ] \
             || { echo "FAIL: PT_KEEP_MODEL=1 overwrote an existing model"; exit 1; }
-          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$s")" = "medium" ] \
+          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$s")" = "high" ] \
             || { echo "FAIL: PT_KEEP_MODEL=1 overwrote an existing Opus effort level"; exit 1; }
           [ "$(jq -r '.modelSettings["opus"].autoCompactWindow' "$s")" = "400000" ] \
             || { echo "FAIL: PT_KEEP_MODEL=1 overwrote an existing Opus auto-compact window"; exit 1; }
@@ -298,12 +298,12 @@ jobs:
           # 2. Negative control: prove part 1 is not vacuous. The SAME fixture under a
           # BARE install must be overwritten with the repo-owned defaults.
           export HOME="$RUNNER_TEMP/scratch-home-keep-model-negctrl"; mkdir -p "$HOME/.claude"
-          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"medium","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
+          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
           ./install.sh claude >/dev/null
           s="$HOME/.claude/settings.json"
           [ "$(jq -r .model "$s")" = "opus" ] \
             || { echo "FAIL: bare install did not re-assert the model default"; exit 1; }
-          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$s")" = "high" ] \
+          [ "$(jq -r '.modelSettings["opus"].effortLevel' "$s")" = "medium" ] \
             || { echo "FAIL: bare install did not re-assert the Opus effort default"; exit 1; }
           [ "$(jq -r '.modelSettings["opus"].autoCompactWindow' "$s")" = "1000000" ] \
             || { echo "FAIL: bare install did not re-assert the Opus auto-compact window default"; exit 1; }
@@ -953,7 +953,7 @@ jobs:
           foreach ($f in $need) { if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" } }
           $s = Get-Content -Raw "$H\.claude\settings.json" | ConvertFrom-Json
           if ($s.model -ne 'opus') { throw "model != opus" }
-          if ($s.modelSettings.opus.effortLevel -ne 'high') { throw "Opus effort != high" }
+          if ($s.modelSettings.opus.effortLevel -ne 'medium') { throw "Opus effort != medium" }
           if ($s.modelSettings.opus.autoCompactWindow -ne 1000000) { throw "Opus autoCompactWindow != 1000000" }
           if ($s.outputStyle -ne 'Concise') { throw "outputStyle != Concise" }
           if ($s.switchModelsOnFlag -ne $true) { throw "switchModelsOnFlag != true" }
@@ -1082,7 +1082,7 @@ jobs:
           $validatorLines = @(
             'import glob, os, sys, tomllib',
             'expected_keys = {"name", "description", "model", "model_reasoning_effort", "sandbox_mode", "developer_instructions"}',
-            'expected_agents = {"architect-reviewer": ("gpt-6-astra", "high"), "debugger": ("gpt-5.6-terra", "high"), "executor": ("gpt-5.6-terra", "high"), "fable-advisor": ("gpt-6-astra", "high"), "mechanic": ("gpt-5.6-luna", "medium"), "planner": ("gpt-5.6-sol", "xhigh"), "researcher": ("gpt-5.6-terra", "high"), "security-auditor": ("gpt-6-astra", "high")}',
+            'expected_agents = {"architect-reviewer": ("gpt-6-astra", "high"), "debugger": ("gpt-5.6-terra", "high"), "executor": ("gpt-5.6-terra", "high"), "fable-advisor": ("gpt-6-astra", "high"), "mechanic": ("gpt-5.6-luna", "medium"), "planner": ("gpt-5.6-sol", "high"), "researcher": ("gpt-5.6-terra", "high"), "security-auditor": ("gpt-6-astra", "high")}',
             'files = sorted(glob.glob(os.path.join(sys.argv[1], "*.toml")))',
             'assert files, "no Codex agent TOML files found"',
             'parsed = {os.path.splitext(os.path.basename(f))[0]: tomllib.load(open(f, "rb")) for f in files}',
@@ -1210,13 +1210,13 @@ jobs:
           # 1. Opt-out: PT_KEEP_MODEL=1 must leave a pre-existing managed value alone.
           $env:USERPROFILE = "$env:RUNNER_TEMP\scratch-home-keep-model"
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude" | Out-Null
-          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"medium","autoCompactWindow":400000}}}'
+          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}'
           $env:PT_KEEP_MODEL = '1'
           .\install.ps1 claude | Out-Null
           Remove-Item Env:PT_KEEP_MODEL -ErrorAction SilentlyContinue
           $s = Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json
           if ($s.model -ne 'sonnet') { throw "PT_KEEP_MODEL=1 overwrote an existing model" }
-          if ($s.modelSettings.opus.effortLevel -ne 'medium') { throw "PT_KEEP_MODEL=1 overwrote an existing Opus effort level" }
+          if ($s.modelSettings.opus.effortLevel -ne 'high') { throw "PT_KEEP_MODEL=1 overwrote an existing Opus effort level" }
           if ($s.modelSettings.opus.autoCompactWindow -ne 400000) { throw "PT_KEEP_MODEL=1 overwrote an existing Opus auto-compact window" }
           if ($s.outputStyle -ne 'Explanatory') { throw "PT_KEEP_MODEL=1 overwrote an existing outputStyle" }
           if ($s.enableArtifact -ne $true) { throw "PT_KEEP_MODEL=1 overwrote an existing enableArtifact" }
@@ -1224,11 +1224,11 @@ jobs:
           # BARE install must be overwritten with the repo-owned defaults.
           $env:USERPROFILE = "$env:RUNNER_TEMP\scratch-home-keep-model-negctrl"
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude" | Out-Null
-          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"medium","autoCompactWindow":400000}}}'
+          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}'
           .\install.ps1 claude | Out-Null
           $s = Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json
           if ($s.model -ne 'opus') { throw "bare install did not re-assert the model default" }
-          if ($s.modelSettings.opus.effortLevel -ne 'high') { throw "bare install did not re-assert the Opus effort default" }
+          if ($s.modelSettings.opus.effortLevel -ne 'medium') { throw "bare install did not re-assert the Opus effort default" }
           if ($s.modelSettings.opus.autoCompactWindow -ne 1000000) { throw "bare install did not re-assert the Opus auto-compact window default" }
           if ($s.outputStyle -ne 'Concise') { throw "bare install did not re-assert the outputStyle default" }
           if ($s.enableArtifact -ne $false) { throw "bare install did not re-assert the enableArtifact default" }

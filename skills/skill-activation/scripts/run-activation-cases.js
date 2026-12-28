@@ -109,7 +109,7 @@ const SKILL_NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const AGENT_FRONTMATTER_KEYS = ['name', 'description', 'model', 'effort', 'tools'];
 const AGENT_MODEL_EFFORT = new Map([
   ['fable', 'high'],
-  ['opus', 'xhigh'],
+  ['opus', 'high'],
   ['sonnet', 'high'],
   ['haiku', 'medium'],
 ]);
