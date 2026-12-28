@@ -240,8 +240,12 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
   setting written through `set_json_path`/`Set-JsonPath` omits the parenthetical
   unless it's passed the keep flag (a 5th arg to `set_json_path`, `-Keep` on
   `Set-JsonPath`), which makes `PT_KEEP_MODEL` gate the write and brings the
-  parenthetical back (`modelSettings.opus.effortLevel`). Flag a new managed
-  default with no such comment.
+  parenthetical back (`modelSettings.opus.effortLevel`). A default appended
+  through the idempotent array helper `add_json_array_item`/`Add-JsonArrayItem`
+  reads "added on every install" rather than "re-asserted" and takes no
+  parenthetical, since it always keeps existing entries (`permissions.deny`'s
+  `mcp__claude-code-remote__add_repo`). Flag a new managed default with no such
+  comment.
 - Instruction files get repo content inside a marker-delimited managed block;
   content outside the markers survives re-installs, and a file without
   markers is left alone. The installer never touches `core-rules.local.md`.
