@@ -8,9 +8,9 @@ Modified: frontmatter trigger clause, section order (reference material front-lo
 the numbered Process section moved last), a few line-level style/grammar edits,
 the opening design-lead persona paragraph replaced with a direct instruction,
 in Restraint and self-critique the "picture is worth 1000 tokens" aside and the
-"not taking a risk" sentence removed, the Chanel aside replaced with the "Before
-finishing, remove one element" directive, and "Human creators have memory ..."
-rewritten as an imperative about jotting down notes, in the calibration paragraph
+"not taking a risk" sentence removed, the Chanel aside replaced with a
+directive to do one visual polish pass and then remove one element, and "Human
+creators have memory ..." rewritten as an imperative about jotting down notes, in the calibration paragraph
 the "right now" date framing dropped and "three looks" changed to "three default
 looks", Theming an existing artifact promoted from
 a Process subsection to its own section, and its list of the ten theme names
@@ -43,7 +43,7 @@ Consider written content carefully. Often a design brief may not contain real co
 
 ## Restraint and self-critique
 
-Spend your boldness in one place. Let the signature element be the one memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected. Critique your own work as you build, taking screenshots if your environment supports it. Before finishing, remove one element. If you have a place to jot down notes about what you've tried, use it to avoid repeating yourself in future passes.
+Spend your boldness in one place. Let the signature element be the one memorable thing, keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief. Build to a quality floor without announcing it: responsive down to mobile, visible keyboard focus, reduced motion respected. Critique your own work as you build, taking screenshots if your environment supports it. Restraint limits how many ideas compete, not how finished they look: once the design works, do one pass purely to make the visuals look better, then remove one element before finishing. If you have a place to jot down notes about what you've tried, use it to avoid repeating yourself in future passes.
 
 ## More on writing in design
 
