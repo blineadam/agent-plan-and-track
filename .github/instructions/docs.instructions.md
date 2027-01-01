@@ -53,11 +53,10 @@ come from `.ai-style-rules.md`, `AGENTS.md`, `rules/agent-guidelines.md`,
   a closing `## Sources` section (as in `yeet`) in a body that asserts no
   live-observed third-party behavior.
 - Detail a `SKILL.md` offloads lives in a flat `references/<kebab-name>.md`
-  beside it. The SKILL.md keeps the condensed rule inline and closes that
-  section with a markdown-link pointer (`Read [references/x.md](references/x.md)
-  when/before <trigger>`). Flag a new pointer placed mid-section or with no
-  trigger. Don't re-flag `publish-visual-pr`'s mid-section manifest pointer, a
-  known defect.
+  beside it. The SKILL.md keeps the condensed rule inline and points to the
+  file with a markdown link (`Read [references/x.md](references/x.md)
+  when/before <trigger>`) at the step that needs it, or at the end of the
+  section when it covers the whole section. Flag a new pointer with no trigger.
 - Cross-skill references in a skill body use `[[skill-name]]` wiki-link
   syntax instead of duplicating another skill's content.
 - New skills default to portable across Claude, Codex, and Copilot. Flag a
