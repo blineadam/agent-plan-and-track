@@ -52,8 +52,9 @@
  *   (e) reference shape: a reference file opens with an H1, its first
  *       paragraph has a "Read this when/before ..." lead line, and past 100
  *       lines it has a "## Contents" list.
- *   (f) reference pointer: a SKILL.md names its references/<file>.md as a
- *       markdown link, never as bare inline code.
+ *   (f) reference pointer: a SKILL.md names its references/<file>.md as an
+ *       inline markdown link, never as bare inline code. The inline form is
+ *       the convention, so a code span in a reference-style link fails too.
  *
  * Failure format: FAIL: <file>:<line>: <rule>: <target> <problem>; fix: <hint>
  * A missing scope directory or docs/skills.md throws loudly instead of
