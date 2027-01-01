@@ -151,12 +151,16 @@ function terminateTree(child, force) {
       killer.on('error', () => {
         try {
           child.kill();
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       });
     } catch {
       try {
         child.kill();
-      } catch {}
+      } catch {
+        /* best effort: the child may already be gone */
+      }
     }
     return;
   }
@@ -165,7 +169,9 @@ function terminateTree(child, force) {
   } catch {
     try {
       child.kill(force ? 'SIGKILL' : 'SIGTERM');
-    } catch {}
+    } catch {
+      /* best effort: the child may already be gone */
+    }
   }
 }
 
@@ -1239,7 +1245,7 @@ async function testBehavioralAssertionsAndSetup(binDir) {
   fs.writeFileSync(path.join(rosterAgentsDir, 'architect-reviewer.md'), '# architect-reviewer\n');
   fs.writeFileSync(path.join(rosterAgentsDir, 'security-auditor.md'), '# security-auditor\n');
   const withRosterMarker = path.join(rosterRoot, 'with-roster-spawned');
-  const withRosterRun = await runNode(
+  await runNode(
     BEHAVIORAL_RUNNER,
     ['--run', path.join(rosterRoot, 'with-roster-results'), rosterCorpus],
     baseEnv(binDir, {

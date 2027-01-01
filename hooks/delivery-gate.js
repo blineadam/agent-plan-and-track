@@ -69,7 +69,6 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { StringDecoder } = require('string_decoder');
 
 function readStdin() {

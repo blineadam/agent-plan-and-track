@@ -23,6 +23,11 @@ jobs:
           python-version: "3.12"
       - name: Tooling versions
         run: jq --version && node --version
+      - name: Lint
+        run: |
+          set -euo pipefail
+          npx --yes eslint@10.17.0 .
+          npx --yes markdownlint-cli2@0.25.0
       - name: Install twice (idempotent) into a scratch HOME
         run: |
           set -euo pipefail

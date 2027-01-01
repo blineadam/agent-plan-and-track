@@ -1001,7 +1001,9 @@ function hasClaude(invocation) {
         fs.accessSync(candidate, fs.constants.X_OK);
         return true;
       }
-    } catch {}
+    } catch {
+      /* missing or not executable: try the next PATH entry */
+    }
   }
   return false;
 }
@@ -1019,12 +1021,16 @@ function terminateChildTree(child, force) {
       killer.on('error', () => {
         try {
           child.kill();
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       });
     } catch {
       try {
         child.kill();
-      } catch {}
+      } catch {
+        /* best effort: the child may already be gone */
+      }
     }
     return;
   }
@@ -1033,7 +1039,9 @@ function terminateChildTree(child, force) {
   } catch {
     try {
       child.kill(force ? 'SIGKILL' : 'SIGTERM');
-    } catch {}
+    } catch {
+      /* best effort: the child may already be gone */
+    }
   }
 }
 
@@ -1277,7 +1285,9 @@ async function modeRun(args) {
     if (isDir(agentsDir)) {
       try {
         present = new Set(fs.readdirSync(agentsDir));
-      } catch {}
+      } catch {
+        /* unreadable: every required agent counts as missing */
+      }
     }
     const missing = requiredList.filter((entry) => !present.has(entry));
     if (missing.length > 0) {

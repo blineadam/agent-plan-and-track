@@ -629,12 +629,16 @@ function terminateChildTree(child, force) {
       killer.on('error', () => {
         try {
           child.kill();
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       });
     } catch {
       try {
         child.kill();
-      } catch {}
+      } catch {
+        /* best effort: the child may already be gone */
+      }
     }
     return;
   }
@@ -643,7 +647,9 @@ function terminateChildTree(child, force) {
   } catch {
     try {
       child.kill(force ? 'SIGKILL' : 'SIGTERM');
-    } catch {}
+    } catch {
+      /* best effort: the child may already be gone */
+    }
   }
 }
 
@@ -1153,7 +1159,9 @@ function hasClaude(invocation) {
         fs.accessSync(candidate, fs.constants.X_OK);
         return true;
       }
-    } catch {}
+    } catch {
+      /* missing or not executable: try the next PATH entry */
+    }
   }
   return false;
 }
