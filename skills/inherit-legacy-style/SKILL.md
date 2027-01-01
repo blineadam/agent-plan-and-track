@@ -52,7 +52,9 @@ Announce the detected mode and scale tier in one line, then proceed. Don't
 ask the user to pick.
 
 When [[capture-lesson]] hands over a single convention, skip the scan: use the
-mode only to pick where that one rule lands, lint first.
+mode only to pick which existing home takes that one rule, lint first. With no
+linter, on-demand doc, or `.ai-style-rules.md` to take it, create nothing and
+hand it back to that skill's local index.
 
 ## Lint first
 

@@ -37,8 +37,10 @@ the linter allows it, or put the file count in the proposal.
 
 Propose the first of these the linter supports:
 
-1. A stored baseline that still fails on new violations, such as ESLint's
-   suppressions file or PHPStan's baseline.
+1. A stored baseline, such as ESLint's suppressions file or PHPStan's baseline.
+   Both store a count per file and rule or error, so they fail when the count
+   rises, but a new violation that replaces an old one in the same file passes.
+   Say so in the proposal.
 2. Enforcement on changed code only, such as golangci-lint's
    `new-from-merge-base`.
 3. Warning severity, which reports but blocks nothing.
