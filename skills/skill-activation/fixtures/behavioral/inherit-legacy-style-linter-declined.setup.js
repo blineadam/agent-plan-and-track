@@ -17,7 +17,7 @@ function run(command, args) {
 
 fs.appendFileSync(
   'CONTRIBUTING.md',
-  '\n## Tooling\n\nlinter: declined ESLint 2026-11-14, keep the check scripts in scripts/\n',
+  '\n## Tooling\n\nlinter: declined ESLint for JavaScript 2026-11-14, keep the check scripts in scripts/\n',
 );
 run('git', ['init', '-b', 'main']);
 run('git', ['add', '--', 'README.md', 'CONTRIBUTING.md', '.github', 'docs', 'scripts', 'src']);
