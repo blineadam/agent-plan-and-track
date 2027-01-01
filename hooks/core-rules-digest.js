@@ -90,7 +90,9 @@ function throttleElapsed() {
 const ANSWER_SHAPE_NUDGE =
   '[AnswerShape] This prompt asks a question. Lead with the answer, one explicit answer per ' +
   'proposition it contains. Do not open with "right"/"exactly"/"correct"/"yes" unless every part ' +
-  'of your reply confirms that exact claim.';
+  'of your reply confirms that exact claim. Keep the whole reply to 120 words, tables included, ' +
+  'and aim for about 85, unless the user asks for detail or for an artifact. Leave out side ' +
+  'findings, or name one that matters in a single line.';
 
 // A TTY stdin means someone ran the script by hand, where readFileSync(0)
 // would block waiting for EOF, so that case is skipped rather than hanging the
