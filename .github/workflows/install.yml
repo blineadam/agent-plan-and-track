@@ -68,6 +68,7 @@ jobs:
           [ "$(jq -r .outputStyle "$HOME/.claude/settings.json")" = "Concise" ]
           [ "$(jq -r .switchModelsOnFlag "$HOME/.claude/settings.json")" = "true" ]
           [ "$(jq -r .enableArtifact "$HOME/.claude/settings.json")" = "false" ]
+          [ "$(jq -c .env "$HOME/.claude/settings.json")" = '{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"30000"}' ]
           [ "$(jq -r .attribution.commit "$HOME/.claude/settings.json")" = "" ]
           [ "$(jq -r .attribution.pr "$HOME/.claude/settings.json")" = "" ]
           [ "$(jq -r .attribution.sessionUrl "$HOME/.claude/settings.json")" = "false" ]
@@ -287,7 +288,7 @@ jobs:
           set -euo pipefail
           # 1. Opt-out: PT_KEEP_MODEL=1 must leave a pre-existing managed value alone.
           export HOME="$RUNNER_TEMP/scratch-home-keep-model"; mkdir -p "$HOME/.claude"
-          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
+          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}},"env":{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"60000","USER_VAR":"mine"}}' > "$HOME/.claude/settings.json"
           PT_KEEP_MODEL=1 ./install.sh claude >/dev/null
           s="$HOME/.claude/settings.json"
           [ "$(jq -r .model "$s")" = "sonnet" ] \
@@ -300,10 +301,12 @@ jobs:
             || { echo "FAIL: PT_KEEP_MODEL=1 overwrote an existing outputStyle"; exit 1; }
           [ "$(jq -r .enableArtifact "$s")" = "true" ] \
             || { echo "FAIL: PT_KEEP_MODEL=1 overwrote an existing enableArtifact"; exit 1; }
+          [ "$(jq -c .env "$s")" = '{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"60000","USER_VAR":"mine"}' ] \
+            || { echo "FAIL: PT_KEEP_MODEL=1 changed an existing auto-background limit or env entry"; exit 1; }
           # 2. Negative control: prove part 1 is not vacuous. The SAME fixture under a
           # BARE install must be overwritten with the repo-owned defaults.
           export HOME="$RUNNER_TEMP/scratch-home-keep-model-negctrl"; mkdir -p "$HOME/.claude"
-          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}' > "$HOME/.claude/settings.json"
+          printf '%s' '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}},"env":{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"60000","USER_VAR":"mine"}}' > "$HOME/.claude/settings.json"
           ./install.sh claude >/dev/null
           s="$HOME/.claude/settings.json"
           [ "$(jq -r .model "$s")" = "opus" ] \
@@ -316,7 +319,9 @@ jobs:
             || { echo "FAIL: bare install did not re-assert the outputStyle default"; exit 1; }
           [ "$(jq -r .enableArtifact "$s")" = "false" ] \
             || { echo "FAIL: bare install did not re-assert the enableArtifact default"; exit 1; }
-          echo "OK: PT_KEEP_MODEL=1 preserves model, Opus effort, Opus auto-compact window, outputStyle, and enableArtifact; a bare install re-asserts all five"
+          [ "$(jq -c .env "$s")" = '{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"30000","USER_VAR":"mine"}' ] \
+            || { echo "FAIL: bare install did not re-assert the auto-background default or lost another env entry"; exit 1; }
+          echo "OK: PT_KEEP_MODEL=1 preserves model, Opus effort, Opus auto-compact window, outputStyle, enableArtifact, and the auto-background limit; a bare install re-asserts all six"
       - name: attribution block overwrites existing values, even under PT_KEEP_MODEL
         run: |
           set -euo pipefail
@@ -963,6 +968,7 @@ jobs:
           if ($s.outputStyle -ne 'Concise') { throw "outputStyle != Concise" }
           if ($s.switchModelsOnFlag -ne $true) { throw "switchModelsOnFlag != true" }
           if ($s.enableArtifact -ne $false) { throw "enableArtifact != false" }
+          if ($s.env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS -isnot [string] -or $s.env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS -ne '30000') { throw "auto-background limit is not the string 30000" }
           if ($s.attribution.commit -ne '') { throw "attribution.commit != ''" }
           if ($s.attribution.pr -ne '') { throw "attribution.pr != ''" }
           if ($s.attribution.sessionUrl -ne $false) { throw "attribution.sessionUrl != false" }
@@ -1215,7 +1221,7 @@ jobs:
           # 1. Opt-out: PT_KEEP_MODEL=1 must leave a pre-existing managed value alone.
           $env:USERPROFILE = "$env:RUNNER_TEMP\scratch-home-keep-model"
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude" | Out-Null
-          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}'
+          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}},"env":{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"60000","USER_VAR":"mine"}}'
           $env:PT_KEEP_MODEL = '1'
           .\install.ps1 claude | Out-Null
           Remove-Item Env:PT_KEEP_MODEL -ErrorAction SilentlyContinue
@@ -1225,11 +1231,12 @@ jobs:
           if ($s.modelSettings.opus.autoCompactWindow -ne 400000) { throw "PT_KEEP_MODEL=1 overwrote an existing Opus auto-compact window" }
           if ($s.outputStyle -ne 'Explanatory') { throw "PT_KEEP_MODEL=1 overwrote an existing outputStyle" }
           if ($s.enableArtifact -ne $true) { throw "PT_KEEP_MODEL=1 overwrote an existing enableArtifact" }
+          if ($s.env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS -ne '60000') { throw "PT_KEEP_MODEL=1 overwrote an existing auto-background limit" }
           # 2. Negative control: prove part 1 is not vacuous. The SAME fixture under a
           # BARE install must be overwritten with the repo-owned defaults.
           $env:USERPROFILE = "$env:RUNNER_TEMP\scratch-home-keep-model-negctrl"
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude" | Out-Null
-          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}}}'
+          Set-Content -Path "$env:USERPROFILE\.claude\settings.json" -Value '{"model":"sonnet","outputStyle":"Explanatory","enableArtifact":true,"modelSettings":{"opus":{"effortLevel":"high","autoCompactWindow":400000}},"env":{"CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS":"60000","USER_VAR":"mine"}}'
           .\install.ps1 claude | Out-Null
           $s = Get-Content -Raw "$env:USERPROFILE\.claude\settings.json" | ConvertFrom-Json
           if ($s.model -ne 'opus') { throw "bare install did not re-assert the model default" }
@@ -1237,7 +1244,9 @@ jobs:
           if ($s.modelSettings.opus.autoCompactWindow -ne 1000000) { throw "bare install did not re-assert the Opus auto-compact window default" }
           if ($s.outputStyle -ne 'Concise') { throw "bare install did not re-assert the outputStyle default" }
           if ($s.enableArtifact -ne $false) { throw "bare install did not re-assert the enableArtifact default" }
-          Write-Host "OK: PT_KEEP_MODEL=1 preserves model, Opus effort, Opus auto-compact window, outputStyle, and enableArtifact; a bare install re-asserts all five"
+          if ($s.env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS -ne '30000') { throw "bare install did not re-assert the auto-background default" }
+          if ($s.env.USER_VAR -ne 'mine') { throw "bare install lost another env entry" }
+          Write-Host "OK: PT_KEEP_MODEL=1 preserves model, Opus effort, Opus auto-compact window, outputStyle, enableArtifact, and the auto-background limit; a bare install re-asserts all six"
       - name: attribution block overwrites existing values, even under PT_KEEP_MODEL
         shell: powershell
         run: |

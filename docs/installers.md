@@ -194,13 +194,14 @@ installer takes a `.bak` backup if the existing file differs.
 
 ### Managed defaults
 
-Model, output-style, and artifact defaults are repo-owned and overwritten on
-each install unless `PT_KEEP_MODEL=1`:
+Model, output-style, artifact, and auto-background defaults are repo-owned and
+overwritten on each install unless `PT_KEEP_MODEL=1`:
 
 - Claude: `opus` + `modelSettings.opus.effortLevel: medium` +
   `modelSettings.opus.autoCompactWindow: 1000000` + `switchModelsOnFlag` +
   `outputStyle: Concise` (requires Claude Code v2.1.237 or later) +
-  `enableArtifact: false`.
+  `enableArtifact: false` +
+  `env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS: "30000"`.
 - Copilot: `auto`.
 
 `enableArtifact: false` turns off the Artifact tool, which publishes HTML pages
@@ -217,9 +218,17 @@ guarantee. A headless session started with the key set reports no Artifact tool,
 while the same prompt without it reports one, so a session that cannot publish
 is not carrying the tool's schema on every turn.
 
+`CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` moves a foreground Bash or PowerShell
+command in the main conversation to the background once it has run that many
+milliseconds, if that comes before the command's own timeout. It is unset by
+default, per the
+[environment variable reference](https://code.claude.com/docs/en/env-vars). Other
+`env` entries are left alone. Deleting the key lasts only until the next install,
+so to opt out, set a longer value and install with `PT_KEEP_MODEL=1`.
+
 Codex's plan-mode reasoning effort is separate and always overwritten,
 regardless of `PT_KEEP_MODEL`, which covers model, Opus effort level,
-output-style, and artifact settings only.
+output-style, artifact, and auto-background settings only.
 
 ### Permission posture
 

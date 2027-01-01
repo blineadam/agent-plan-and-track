@@ -20,11 +20,12 @@
 #   - hooks are merged only if not already installed (Claude/Codex); the Copilot hook
 #     files are repo-owned and overwritten, with a *.bak backup if one differed
 #   - managed defaults (Claude model=opus + Opus effort=medium + switchModelsOnFlag +
-#     outputStyle=Concise + enableArtifact=false, Copilot model=auto, Codex
+#     outputStyle=Concise + enableArtifact=false + a 30-second auto-background
+#     limit for shell commands, Copilot model=auto, Codex
 #     plan_mode_reasoning_effort=xhigh) are repo-owned and OVERWRITTEN on every
 #     install. PT_KEEP_MODEL=1 keeps an existing per-machine model, Opus
-#     effort, output-style, or artifact choice; a Copilot settings.json jq can't
-#     round-trip is left untouched.
+#     effort, output-style, artifact, or auto-background choice; a Copilot
+#     settings.json jq can't round-trip is left untouched.
 #   - the Claude attribution block (attribution.commit="", attribution.pr="",
 #     attribution.sessionUrl=false) is repo-owned and OVERWRITTEN on every
 #     install, so no AI trailer, PR text, or session link is added;
@@ -764,6 +765,12 @@ install_claude() {
   # later. docs/installers.md carries the context rationale and how it was
   # tested.
   set_json_default "$settings" enableArtifact false "artifact toggle"
+  # Repo-owned auto-background limit, re-asserted on every install (PT_KEEP_MODEL=1
+  # keeps an existing per-machine choice): a foreground shell command still running
+  # after 30 seconds moves to the background, so a slow one doesn't hold up the
+  # session. Unset, it runs in the foreground until its own timeout. The value is a
+  # string because env entries are. See https://code.claude.com/docs/en/env-vars.
+  set_json_path "$settings" '["env","CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS"]' '"30000"' "auto-background" keep
   # Repo-owned plugin disable, re-asserted on every install: this repo ships its
   # own frontend-design skill, and the frontend-design@claude-plugins-official
   # plugin bundles a second skill of the same name, a routing collision.
@@ -956,8 +963,8 @@ install_codex() {
   # Repo-owned plan-mode default, re-asserted on every install: raise reasoning effort in
   # Plan mode only, leaving the execution model and effort untouched. Codex has no
   # plan-mode model swap (no opusplan analog), so effort is the only phase-specific
-  # lever. Not gated by PT_KEEP_MODEL (that opt-out covers model, output-style, and
-  # artifact settings only).
+  # lever. Not gated by PT_KEEP_MODEL (that opt-out covers model, output-style,
+  # artifact, and auto-background settings only).
   upsert_toml_default "$HOME/.codex/config.toml" "plan_mode_reasoning_effort" "xhigh"
   need_jq
   local hooks="$HOME/.codex/hooks.json" cscripts="$HOME/.codex/scripts" tmp
