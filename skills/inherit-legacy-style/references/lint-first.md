@@ -1,6 +1,6 @@
 # Lint-first rules
 
-Read this before proposing a lint rule, or when the project has no linter.
+Read this before proposing a lint rule, or when no linter covers a language.
 
 ## Choose the form
 
@@ -60,11 +60,11 @@ exact prose to delete. Apply only what the user approves:
 5. If no convention doc names the lint command, add one line naming it to the
    doc that held the rule, never to an instructions file.
 
-## No linter in the project
+## No linter for a language
 
 Hand-written check scripts don't count as a linter. For each language with
-lintable rules, first search the convention docs and instructions files for a
-`linter: declined` line naming it; a match ends its linter proposal for good.
+lintable rules but no linter, first search the convention docs and instructions
+files for a `linter: declined` line naming it; a match means don't propose one.
 
 Otherwise research the choice, per [[read-the-damn-docs]]: the linter in the
 language's own toolchain, or the ecosystem's most widely used maintained one,
