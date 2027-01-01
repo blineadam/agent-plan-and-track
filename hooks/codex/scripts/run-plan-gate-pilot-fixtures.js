@@ -22,6 +22,37 @@ function run(phase, input, env) {
   return result.stdout;
 }
 
+// Runs the hook with its lock open failing EPERM, as Windows fails it while
+// another process's delete of the lock file is pending. `held` and `state`
+// model that other process: its state lands just before the second attempt. With
+// no `held`, every attempt fails.
+function runLockEperm(phase, input, env, held, state) {
+  const preload = path.join(env.TMPDIR, 'lock-eperm.js');
+  fs.writeFileSync(
+    preload,
+    `const fs = require('fs');
+const [held, state] = ${JSON.stringify([held || null, state || null])};
+const open = fs.openSync;
+let attempts = 0;
+fs.openSync = function (file, ...rest) {
+  if (String(file).endsWith('.lock')) {
+    attempts += 1;
+    if (!held || attempts === 1) throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+    if (attempts === 2) fs.renameSync(held, state);
+  }
+  return open.call(this, file, ...rest);
+};
+`
+  );
+  const result = childProcess.spawnSync(process.execPath, ['--require', preload, SCRIPT, phase], {
+    encoding: 'utf8',
+    env,
+    input: JSON.stringify(input),
+  });
+  assert.strictEqual(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
 function runAsync(phase, input, env) {
   return new Promise((resolve, reject) => {
     const child = childProcess.spawn(process.execPath, [SCRIPT, phase], { env, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -462,6 +493,21 @@ async function mutationConcurrent() {
   fs.rmSync(f.root, { recursive: true, force: true });
 }
 
+async function mutationLockEperm() {
+  const f = fixture();
+  const session = 'mutation-lock-eperm';
+  const push = bashEvent(f.root, 'git push origin main', session, 'eperm-push');
+  const create = bashEvent(f.root, 'gh pr create --fill', session, 'eperm-create');
+  assert.strictEqual(run('--pre', push, f.env), '');
+  const state = scopeFile(f.root, push);
+  const held = path.join(f.root, 'held-state');
+  fs.renameSync(state, held);
+  denial(runLockEperm('--pre', create, f.env, held, state));
+  // A lock that never opens still fails open instead of hanging.
+  assert.strictEqual(runLockEperm('--pre', create, f.env), '');
+  fs.rmSync(f.root, { recursive: true, force: true });
+}
+
 async function mutationPlanUnlock() {
   const f = fixture();
   const session = 'mutation-plan-unlock';
@@ -868,11 +914,11 @@ async function attributionUnreadableStateFailOpen() {
   fs.rmSync(f.root, { recursive: true, force: true });
 }
 
-const HANDLERS = { fresh, 'new-todo-plan': newTodoPlan, stale, 'native-stale-plan-marker-reflow': nativeStalePlanMarkerReflow, malformed, 'no-op': noOp, 'non-todo-snapshot-redacted': nonTodoSnapshotRedacted, 'plan-plus-source': planPlusSource, 'concurrent-post': concurrentPost, subagents, migration, 'deleted-migration': deletedMigration, 'symlink-escape': symlinkEscape, 'parent-symlink-swap': parentSymlinkSwap, 'corrupt-duplicate-missing': corruptDuplicateMissing, 'concurrent-unrelated-todo': concurrentUnrelatedTodo, 'scope-warning-once': scopeWarningOnce, 'expired-transaction-prune': expiredTransactionPrune, 'mutation-classifier': mutationClassifier, 'mutation-distinct-denial-retry': mutationDistinctDenialRetry, 'mutation-single-call-union': mutationSingleCallUnion, 'mutation-old-scope-compatibility': mutationOldScopeCompatibility, 'mutation-legacy-baseline-compatibility': mutationLegacyBaselineCompatibility, 'mutation-concurrent': mutationConcurrent, 'mutation-plan-unlock': mutationPlanUnlock, 'mutation-wrapper-current-plan': mutationWrapperCurrentPlan, 'mutation-missing-tasks-startup': mutationMissingTasksStartup, 'mutation-stale-current-plan': mutationStaleCurrentPlan, 'mutation-stale-plan-reflow': mutationStalePlanReflow, 'mutation-stale-plan-marker-reflow': mutationStalePlanMarkerReflow, 'mutation-aged-session-baseline': mutationAgedSessionBaseline, 'mutation-cross-session-prune': mutationCrossSessionPrune, 'mutation-missing-session-start': mutationMissingSessionStart, 'absolute-todo-path': absoluteTodoPath, 'absolute-outside-cwd': absoluteOutsideCwd, 'mutation-invalid-current-plan': mutationInvalidCurrentPlan, 'mutation-wrapper-concurrent-threshold': mutationWrapperConcurrentThreshold, 'mutation-threshold-validation': mutationThresholdValidation, 'attribution-denial-before-mutation': attributionDenialBeforeMutation, 'attribution-environment-id': attributionEnvironmentId, 'attribution-aged-retry': attributionAgedRetry, 'attribution-concurrent-first-calls': attributionConcurrentFirstCalls, 'attribution-legitimate-main-reason': attributionLegitimateMainReason, 'attribution-non-main-tag': attributionNonMainTag, 'attribution-lint-disabled': attributionLintDisabled, 'attribution-continuation-line': attributionContinuationLine, 'attribution-ambiguous-context-fail-open': attributionAmbiguousContextFailOpen, 'attribution-fuzzy-context-fail-open': attributionFuzzyContextFailOpen, 'attribution-unsupported-syntax-fail-open': attributionUnsupportedSyntaxFailOpen, 'attribution-multi-file-fail-open': attributionMultiFileFailOpen, 'attribution-unreadable-state-fail-open': attributionUnreadableStateFailOpen };
+const HANDLERS = { fresh, 'new-todo-plan': newTodoPlan, stale, 'native-stale-plan-marker-reflow': nativeStalePlanMarkerReflow, malformed, 'no-op': noOp, 'non-todo-snapshot-redacted': nonTodoSnapshotRedacted, 'plan-plus-source': planPlusSource, 'concurrent-post': concurrentPost, subagents, migration, 'deleted-migration': deletedMigration, 'symlink-escape': symlinkEscape, 'parent-symlink-swap': parentSymlinkSwap, 'corrupt-duplicate-missing': corruptDuplicateMissing, 'concurrent-unrelated-todo': concurrentUnrelatedTodo, 'scope-warning-once': scopeWarningOnce, 'expired-transaction-prune': expiredTransactionPrune, 'mutation-classifier': mutationClassifier, 'mutation-distinct-denial-retry': mutationDistinctDenialRetry, 'mutation-single-call-union': mutationSingleCallUnion, 'mutation-old-scope-compatibility': mutationOldScopeCompatibility, 'mutation-legacy-baseline-compatibility': mutationLegacyBaselineCompatibility, 'mutation-concurrent': mutationConcurrent, 'mutation-lock-eperm': mutationLockEperm, 'mutation-plan-unlock': mutationPlanUnlock, 'mutation-wrapper-current-plan': mutationWrapperCurrentPlan, 'mutation-missing-tasks-startup': mutationMissingTasksStartup, 'mutation-stale-current-plan': mutationStaleCurrentPlan, 'mutation-stale-plan-reflow': mutationStalePlanReflow, 'mutation-stale-plan-marker-reflow': mutationStalePlanMarkerReflow, 'mutation-aged-session-baseline': mutationAgedSessionBaseline, 'mutation-cross-session-prune': mutationCrossSessionPrune, 'mutation-missing-session-start': mutationMissingSessionStart, 'absolute-todo-path': absoluteTodoPath, 'absolute-outside-cwd': absoluteOutsideCwd, 'mutation-invalid-current-plan': mutationInvalidCurrentPlan, 'mutation-wrapper-concurrent-threshold': mutationWrapperConcurrentThreshold, 'mutation-threshold-validation': mutationThresholdValidation, 'attribution-denial-before-mutation': attributionDenialBeforeMutation, 'attribution-environment-id': attributionEnvironmentId, 'attribution-aged-retry': attributionAgedRetry, 'attribution-concurrent-first-calls': attributionConcurrentFirstCalls, 'attribution-legitimate-main-reason': attributionLegitimateMainReason, 'attribution-non-main-tag': attributionNonMainTag, 'attribution-lint-disabled': attributionLintDisabled, 'attribution-continuation-line': attributionContinuationLine, 'attribution-ambiguous-context-fail-open': attributionAmbiguousContextFailOpen, 'attribution-fuzzy-context-fail-open': attributionFuzzyContextFailOpen, 'attribution-unsupported-syntax-fail-open': attributionUnsupportedSyntaxFailOpen, 'attribution-multi-file-fail-open': attributionMultiFileFailOpen, 'attribution-unreadable-state-fail-open': attributionUnreadableStateFailOpen };
 
 async function main() {
   const fixtureCases = JSON.parse(fs.readFileSync(CASES, 'utf8')).cases;
-  assert.strictEqual(fixtureCases.length, 51, 'expected the complete fifty-one-case matrix');
+  assert.strictEqual(fixtureCases.length, 52, 'expected the complete fifty-two-case matrix');
   for (const fixtureCase of fixtureCases) {
     assert.strictEqual(typeof HANDLERS[fixtureCase.id], 'function', `no handler for ${fixtureCase.id}`);
     await HANDLERS[fixtureCase.id]();

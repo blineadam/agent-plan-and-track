@@ -32,6 +32,37 @@ function run(input, env) {
   return result.stdout;
 }
 
+// Runs the hook with its lock open failing EPERM, as Windows fails it while
+// another process's delete of the lock file is pending. `held` and `state`
+// model that other process: its state lands just before the second attempt. With
+// no `held`, every attempt fails.
+function runLockEperm(input, env, held, state) {
+  const preload = path.join(env.TMPDIR, 'lock-eperm.js');
+  fs.writeFileSync(
+    preload,
+    `const fs = require('fs');
+const [held, state] = ${JSON.stringify([held || null, state || null])};
+const open = fs.openSync;
+let attempts = 0;
+fs.openSync = function (file, ...rest) {
+  if (String(file).endsWith('.lock')) {
+    attempts += 1;
+    if (!held || attempts === 1) throw Object.assign(new Error('EPERM'), { code: 'EPERM' });
+    if (attempts === 2) fs.renameSync(held, state);
+  }
+  return open.call(this, file, ...rest);
+};
+`
+  );
+  const result = childProcess.spawnSync(process.execPath, ['--require', preload, SCRIPT], {
+    encoding: 'utf8',
+    env,
+    input: JSON.stringify(input),
+  });
+  assert.strictEqual(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
 // Fresh, isolated STATE_DIR per case: plan-gate.js derives its state dir from
 // os.tmpdir(), which reads TMPDIR/TEMP/TMP, so a fresh scratch root per case
 // guarantees no cross-case state leakage. Any ambient PLANGATE_* env var is
@@ -1345,6 +1376,19 @@ async function bashScopeAndMutationSingleJson() {
   fs.rmSync(f.root, { recursive: true, force: true });
 }
 
+async function mutationLockEperm() {
+  const f = fixture();
+  const session = 'sess-lock-eperm';
+  const create = bashEvent('gh pr create --fill', session);
+  assert.strictEqual(run(bashEvent('git push origin main', session), f.env), '');
+  const held = path.join(f.root, 'held-state');
+  fs.renameSync(mutationsDir(f.root, session), held);
+  denyReason(runLockEperm(create, f.env, held, mutationsDir(f.root, session)));
+  // A lock that never opens still runs the check unlocked instead of hanging.
+  denyReason(runLockEperm(create, f.env));
+  fs.rmSync(f.root, { recursive: true, force: true });
+}
+
 const HANDLERS = {
   'npm-test-silent': npmTestSilent,
   'git-push-help-silent': gitPushHelpSilent,
@@ -1356,6 +1400,7 @@ const HANDLERS = {
   'gh-r-global-opt-counts': ghRGlobalOptCounts,
   'threshold-escalation-denies-second': thresholdEscalationDeniesSecond,
   'single-call-union-denies': singleCallUnionDenies,
+  'mutation-lock-eperm': mutationLockEperm,
   'stamped-session-bypasses-threshold': stampedSessionBypassesThreshold,
   'warn-mode-demotes': warnModeDemotes,
   'disabled-mode-silent': disabledModeSilent,
