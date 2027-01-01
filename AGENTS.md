@@ -77,7 +77,7 @@ Upstream credits live in [docs/credits.md](docs/credits.md), and adapting anythi
 
 ### Style enforcement loop
 
-Before changing `.ai-style-rules.md`, `.github/instructions/`, the `# Code reviews` section of `.github/copilot-instructions.md`, the `inherit-legacy-style` or `copilot-review-instructions` skills, or `.github/workflows/nightly-style-refresh.yml`, read [docs/style-enforcement.md](docs/style-enforcement.md).
+Before changing `.ai-style-rules.md`, `.github/instructions/`, the `# Code reviews` section of `.github/copilot-instructions.md`, or the `inherit-legacy-style` or `copilot-review-instructions` skills, read [docs/style-enforcement.md](docs/style-enforcement.md).
 
 ### Releases
 

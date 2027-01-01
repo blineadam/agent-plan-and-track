@@ -262,3 +262,15 @@ The guides' first migration item is reviewing standing instructions to delegate,
 The rest did not apply. The ownership sentence contradicts the surgical-changes rule, and the Fable guide reports that a scope limit does not cancel it. Progress-update prompts and reminders are harness behavior Claude Code already supplies. The "Communicating clearly" block is ASD-STE100, already declined above, and self-contained handoffs are already in `plan-and-track`. No rule, skill, agent, or hook carries a think-less line, a "treat that answer as done" line, or an instruction to write reasoning into the response. The `Budget:` line is a dollar cap for the user's keep-going decision, not the tokens-left counter the Fable guide tested. The hooks append only to the newest turn, which is what preserved thinking needs. `frontend-design` already names the specific default looks to avoid.
 
 What would reopen this: observed over-delegation, a planner model change, or approval-seeking traced to an absolute rule.
+
+## The nightly style refresh is retired
+
+Decided 2027-01-01. A scheduled workflow used to re-run `inherit-legacy-style` and `copilot-review-instructions` against `main` every night and merge the result through a Copilot-reviewed PR. The owner questioned whether it still fit once the skill stopped keeping a changelog:
+
+> The way the skill has changed, since its not meant to be a change log, i think it no longer makes sense.
+
+Of six of its late PRs checked (#311, #313, #316, #318, #326, #329), three changed only the fingerprint line in `.ai-style-rules.md`, and three recorded a real but small convention, so it did catch some drift. That did not justify an unattended session that merges to `main`, and the skill's doc folds, consolidation, and conflict questions all need a person to approve them, which a scheduled run cannot supply.
+
+The commit fingerprint and the skill's incremental mode stay. They tell a manual run where to start its diff, and the nightly tracked its own progress in a separate repository variable.
+
+What would reopen this: conventions repeatedly found missing or stale because nobody ran the skills.
