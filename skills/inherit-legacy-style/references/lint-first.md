@@ -11,20 +11,16 @@ documents. Never enable another rule because the linter offers it.
    installed version ([[read-the-damn-docs]]), not memory.
 2. **Small custom rule or pattern config** for that linter, when no built-in
    rule fits and the pattern is short enough to review at a glance.
-3. **Prose**, when the rule needs judgment or the check would flag correct
-   code here.
+3. **Prose**, when the rule needs judgment or a check would flag correct code.
 
-Split a rule that is only partly checkable: lint takes the checkable part and
-prose keeps the rest.
+Split a partly checkable rule: lint takes that part and prose keeps the rest.
 
 ## Prove it
 
-1. Run the candidate alone over the repo with no fix option, using
-   command-line flags or a temporary config outside the working tree. Record
-   the violation count.
-2. Show that it reports a known bad example: a real violation, or a scratch
-   file when the repo has none. Show that a Golden File or other good example
-   passes.
+1. Run the candidate alone over the repo, without fixing, using command flags or
+   a temporary config outside the working tree. Record the violation count.
+2. Show that it reports a known bad example, a real violation or else a scratch
+   file, and that a Golden File or other good example passes.
 
 Report a rule you could not run as an unproven candidate, not a proposal.
 
@@ -38,9 +34,8 @@ the linter allows it, or put the file count in the proposal.
 Propose the first of these the linter supports:
 
 1. A stored baseline, such as ESLint's suppressions file or PHPStan's baseline.
-   Both store a count per file and rule or error, so they fail when the count
-   rises, but a new violation that replaces an old one in the same file passes.
-   Say so in the proposal.
+   Both fail when a file's count for a rule or error rises, so a new violation
+   that replaces an old one there passes: say so in the proposal.
 2. Enforcement on changed code only, such as golangci-lint's
    `new-from-merge-base`.
 3. Warning severity, which reports but blocks nothing.
@@ -58,27 +53,27 @@ exact prose to delete. Apply only what the user approves:
    gates a merge: the one CI or a commit hook runs, or the documented one when
    neither exists.
 2. Delete the prose the rule fully covers, keeping any rationale or exception
-   lint can't express. When a new violation doesn't fail that command, as with
-   a rule CI only warns about, the prose stays.
-3. In an instructions file, propose removing a covered rule; never add one.
-   Include any review directive that restates the rule or points at the
-   deleted prose.
-4. If no convention doc names the lint command, add one line naming it to the
+   lint can't express. Keep it all if a new violation doesn't fail that command.
+3. Propose removing a homemade check the rule fully covers, with its tests and
+   CI step, but only after that command fails on the same bad examples the
+   check caught. If the rule covers only part of it, keep the uncovered part.
+4. In an instructions file, never add a rule; propose removing a covered one and
+   any review directive that restates it or points at the deleted prose.
+5. If no convention doc names the lint command, add one line naming it to the
    doc that held the rule, never to an instructions file.
 
 ## No linter in the project
 
-Hand-written check scripts don't count as a linter. Take each language that has
-lintable rules in turn. Before proposing a custom check, search the convention
-docs and instructions files for a `linter: declined` line naming that language;
-a match ends its linter proposal for good, and no other language's.
+Hand-written check scripts don't count as a linter. For each language with
+lintable rules, first search the convention docs and instructions files for a
+`linter: declined` line naming it; a match ends its linter proposal for good.
 
 Otherwise research the choice, per [[read-the-damn-docs]]: the linter in the
 language's own toolchain, or the ecosystem's most widely used maintained one,
-checked against current docs for the project's language version. Give the reason
-and where CI would run it, and ask. Enable only the approved convention rules,
-not a recommended preset. A rule with no violations today is cheap to adopt, so
-don't skip it. Write a custom check only for a rule no maintained linter covers.
+checked against current docs for the project's language version. Propose it with
+the reason, where CI would run it, and the result of CI's required-check lookup
+below, then ask. Enable only approved convention rules, even those with no hits
+today, not a preset. Write a custom check only where no maintained linter can.
 
 Ask before downloading a linter for the proof, and run it from outside the
 project so no manifest or lockfile changes. On a decline, add
@@ -88,13 +83,18 @@ custom script that re-creates them is a worse linter.
 
 ## CI
 
-Add the lint command to an existing workflow that fits. Offer a new GitHub
-Actions workflow only when the project is hosted on GitHub and has no fitting
-CI. Making the check required is a separate decision for the user.
+Add the lint command to a workflow that runs on pull requests. Offer a new one
+only when the project is hosted on GitHub and has no fitting CI. On GitHub, run
+`gh api repos/<owner>/<repo>/rules/branches/<branch>` and the same for
+`branches/<branch>/protection` before proposing, to see if the default branch
+requires the lint check to merge, and `gh pr checks <number>` on a recent pull
+request for its exact name, since a matrix job reports one per leg. If it isn't
+required, suggest requiring it by that name, and change it only on user approval.
+Say so if any can't be read; only a "Branch not protected" 404 means none set.
 
 ## No one available to approve
 
-Change no lint config, dependency, or CI file, and delete no prose because of
-a lint candidate. Report the candidates with their proof. A new convention is
-written down only where the current mode allows that without approval; in a docs
-mode, report the proposed text instead.
+Change no lint config, dependency, or CI file, and delete no prose or check
+because of a lint candidate. Report the candidates with their proof. A new
+convention is written down only where the current mode allows that without
+approval; in a docs mode, report the proposed text instead.
