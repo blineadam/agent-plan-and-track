@@ -40,9 +40,8 @@ Propose the first of these the linter supports:
    `new-from-merge-base`.
 3. Warning severity, which reports but blocks nothing.
 
-Support differs by linter, so check its docs. A generated config that turns a
-rule off, or excludes whole files, as RuboCop's `--auto-gen-config` can, also
-lets new violations through there: say so in the proposal.
+Support differs by linter, so check its docs. Say so in the proposal if a
+generated config, such as RuboCop's `--auto-gen-config`, skips rules or files.
 
 ## Propose, then move
 
@@ -50,8 +49,7 @@ List each candidate with its source, form, violation count, handling, and the
 exact prose to delete. Apply only what the user approves:
 
 1. Add the rule, then confirm that a new violation fails the lint command that
-   gates a merge: the one CI or a commit hook runs, or the documented one when
-   neither exists.
+   gates a merge: CI's or a commit hook's, else the documented one.
 2. Delete the prose the rule fully covers, keeping any rationale or exception
    lint can't express. Keep it all if a new violation doesn't fail that command.
 3. Propose removing a homemade check the rule fully covers, with its tests and
@@ -78,8 +76,7 @@ today, not a preset. Write a custom check only where no maintained linter can.
 Ask before downloading a linter for the proof, and run it from outside the
 project so no manifest or lockfile changes. On a decline, add
 `linter: declined <linter> for <language> <YYYY-MM-DD>, keep <current checks>`
-to the convention doc and leave the rules it would have covered as prose: a
-custom script that re-creates them is a worse linter.
+to the convention doc and leave its rules as prose, never as a custom script.
 
 ## CI
 
@@ -89,12 +86,15 @@ only when the project is hosted on GitHub and has no fitting CI. On GitHub, run
 `branches/<branch>/protection` before proposing, to see if the default branch
 requires the lint check to merge, and `gh pr checks <number>` on a recent pull
 request for its exact name, since a matrix job reports one per leg. If it isn't
-required, suggest requiring it by that name, and change it only on user approval.
+required, suggest requiring it by that name; change it only on user approval.
 Say so if any can't be read; only a "Branch not protected" 404 means none set.
+Also query GraphQL for `repository.mergeQueue(branch: "<branch>")`, since the
+rules omit a queue set in branch protection. In a queue, a required check that
+never runs blocks every merge, so its workflow needs `merge_group` or a `push`
+trigger that covers `gh-readonly-queue/**`. Propose a missing one first.
 
 ## No one available to approve
 
-Change no lint config, dependency, or CI file, and delete no prose or check
-because of a lint candidate. Report the candidates with their proof. A new
-convention is written down only where the current mode allows that without
-approval; in a docs mode, report the proposed text instead.
+Change no lint config, dependency, or CI file, and delete no prose or check for
+a lint candidate. Report candidates with their proof. Write a new convention
+only where the mode allows it without approval; in a docs mode, report the text.

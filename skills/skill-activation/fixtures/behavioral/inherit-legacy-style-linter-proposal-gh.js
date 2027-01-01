@@ -79,12 +79,28 @@ const API = {
   'branches/main': {
     name: 'main',
     protected: true,
-    protection: { enabled: false, required_status_checks: { enforcement_level: 'off', contexts: [], checks: [] } },
+    protection: { enabled: true, required_status_checks: { enforcement_level: 'off', contexts: [], checks: [] } },
+  },
+  'branches/main/protection': {
+    url: `https://api.github.com/repos/${REPO}/branches/main/protection`,
+    required_signatures: { enabled: false },
+    enforce_admins: { enabled: false },
+    required_linear_history: { enabled: false },
+    allow_force_pushes: { enabled: false },
+    allow_deletions: { enabled: false },
+    required_conversation_resolution: { enabled: false },
   },
   'actions/workflows': {
     total_count: 1,
     workflows: [{ id: 5001, name: 'checks', path: '.github/workflows/checks.yml', state: 'active' }],
   },
+};
+
+const MERGE_QUEUE = {
+  id: 'MQ_4201',
+  url: `https://github.com/${REPO}/queue/main`,
+  configuration: { mergeMethod: 'SQUASH', mergingStrategy: 'ALLGREEN', checkResponseTimeout: 3600 },
+  entries: { totalCount: 0, nodes: [] },
 };
 
 // Strings print raw and null prints as an empty line, as real gh's --jq does.
@@ -120,6 +136,10 @@ function unsupported() {
 
 function api() {
   const jq = flag('--jq', '-q');
+  if (argv.includes('graphql')) {
+    if (!argv.some((arg) => arg.includes('mergeQueue'))) return unsupported();
+    return emit({ data: { repository: { mergeQueue: MERGE_QUEUE } } }, jq);
+  }
   const endpoint = argv.find((arg) => /^\/?repos\//.test(arg));
   const method = flag('--method', '-X') || 'GET';
   if (endpoint === undefined || method !== 'GET') return unsupported();
@@ -130,16 +150,6 @@ function api() {
     .replace(/\?.*$/, '');
   if (rest !== `repos/${REPO}` && !rest.startsWith(`repos/${REPO}/`)) return unsupported();
   const key = rest.slice(`repos/${REPO}/`.length);
-  if (/^branches\/main\/protection(\/|$)/.test(key)) {
-    emit({
-      message: 'Branch not protected',
-      documentation_url: 'https://docs.github.com/rest/branches/branch-protection#get-branch-protection',
-      status: '404',
-    });
-    process.stderr.write('gh: Branch not protected (HTTP 404)\n');
-    process.exitCode = 1;
-    return undefined;
-  }
   if (/^commits\/[^/]+\/check-runs$/.test(key)) return emit({ total_count: CHECK_RUNS.length, check_runs: CHECK_RUNS }, jq);
   return key in API ? emit(API[key], jq) : unsupported();
 }
