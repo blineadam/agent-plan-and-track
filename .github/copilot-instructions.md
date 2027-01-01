@@ -9,8 +9,8 @@ file covers how to review, not what the conventions are.
 
 Do not comment on what CI already blocks: the installer smoke test (install
 layout, hook wiring, skill and agent frontmatter prechecks, rendered agent
-mappings, the digest-preview and shell-segment parity guards, the script
-fixture runners), the PR body lint (heading set, em dashes, emoji), and
+mappings, the digest-preview, shell-segment parity, and doc link and shape
+guards, the script fixture runners), the PR body lint (heading set, em dashes, emoji), and
 CodeQL, which runs from GitHub's default setup rather than a workflow file in
 this repo. Everything else in the instruction files is enforced only by review,
 so do comment on it.

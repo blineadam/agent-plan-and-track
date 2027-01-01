@@ -226,8 +226,9 @@ any rule a doc now states and pointing to that doc instead.
    refresh against the new rules instead of going stale. Skip the offer when
    nothing review-worthy changed or the project doesn't use Copilot review.
 6. **Fold a leftover log.** If a git-tracked file still carries a Style
-   Evolution Log, read `references/fold-leftover-log.md` and fold it once,
-   announced to the user first, never silent.
+   Evolution Log, read
+   [references/fold-leftover-log.md](references/fold-leftover-log.md) and fold
+   it once, announced to the user first, never silent.
 
 ## Per-turn enforcement
 

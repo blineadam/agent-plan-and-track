@@ -30,7 +30,7 @@ function baseFiles() {
     'docs/skills.md': '# Skills\n\n- **`alpha`** does a thing.\n- **beta** does another.\n',
     'docs/other.md': '# Other\n\nBack to [readme](../README.md).\n',
     'skills/alpha/SKILL.md': '# alpha\n\nPair with [[beta]] and [[helper]].\nRead [references/x.md](references/x.md).\n',
-    'skills/alpha/references/x.md': '# x\n',
+    'skills/alpha/references/x.md': '# x\n\nRead this when x happens.\n',
     'skills/beta/SKILL.md': '# beta\n',
     'agents/helper.md': '# helper\n',
     'rules/core.md': '# core\n',
@@ -268,6 +268,80 @@ async function escapedBacktickIsProse(dir) {
   expectPass(dir, { 'skills/beta/SKILL.md': '# beta\n\nText \\\\`[bad](missing.md) [[ghost]]` here.\n' });
 }
 
+async function starBulletInDocsFails(dir) {
+  expectFail(dir, { 'docs/other.md': '# Other\n\n- ok\n  * nested\n' }, 'docs/other.md:4', 'bullet-marker');
+}
+
+// Emphasis, fenced quotes, and files outside the doc-prose scope are not
+// bullets this rule covers.
+async function starOutsideDocBulletsIgnored(dir) {
+  expectPass(dir, {
+    'docs/other.md': '# Other\n\n*emphasis* and\n**bold** text\n\n```md\n* quoted template\n```\n',
+    'skills/beta/SKILL.md': '# beta\n\n* out of scope\n',
+  });
+}
+
+async function referenceWithoutH1Fails(dir) {
+  expectFail(
+    dir,
+    { 'skills/alpha/references/x.md': 'Read this when x happens.\n' },
+    'skills/alpha/references/x.md:1',
+    'H1'
+  );
+}
+
+async function referenceWithoutLeadLineFails(dir) {
+  // A "Read this when" further down is not the lead line.
+  expectFail(
+    dir,
+    { 'skills/alpha/references/x.md': '# x\n\nSome background.\n\nRead this when x happens.\n' },
+    'skills/alpha/references/x.md:1',
+    'lead line'
+  );
+}
+
+async function wrappedLeadLineAccepted(dir) {
+  expectPass(dir, {
+    'skills/alpha/references/x.md': '# x\n\nCovers x. Read this\nbefore doing x.\n',
+  });
+}
+
+async function longReferenceNeedsContents(dir) {
+  const body = (lines) => `# x\n\nRead this when x happens.\n${'line\n'.repeat(lines - 3)}`;
+  expectPass(dir, { 'skills/alpha/references/x.md': body(100) });
+  expectPass(dir, { 'skills/alpha/references/x.md': `${body(101)}\n## Contents\n` });
+  expectFail(
+    dir,
+    { 'skills/alpha/references/x.md': body(101) },
+    'skills/alpha/references/x.md:1',
+    '## Contents'
+  );
+}
+
+async function bareReferencePointerFails(dir) {
+  expectFail(
+    dir,
+    { 'skills/alpha/SKILL.md': '# alpha\n\nPair with [[beta]].\nRead `references/x.md` when x.\n' },
+    'skills/alpha/SKILL.md:4',
+    'references/x.md'
+  );
+}
+
+async function linkedOrFencedReferencePointerAccepted(dir) {
+  expectPass(dir, {
+    'skills/alpha/SKILL.md': [
+      '# alpha',
+      '',
+      'Read [`references/x.md`](references/x.md) when x.',
+      '',
+      '```md',
+      'Read `references/x.md` when x.',
+      '```',
+      '',
+    ].join('\n'),
+  });
+}
+
 const CASES = [
   ['pass-clean-tree', passCleanTree],
   ['unresolved-wiki-link-fails', unresolvedWikiLinkFails],
@@ -289,6 +363,14 @@ const CASES = [
   ['wrapped-reference-definition-fails', wrappedReferenceDefinitionFails],
   ['escaped-destination-resolves', escapedDestinationResolves],
   ['escaped-backtick-is-prose', escapedBacktickIsProse],
+  ['star-bullet-in-docs-fails', starBulletInDocsFails],
+  ['star-outside-doc-bullets-ignored', starOutsideDocBulletsIgnored],
+  ['reference-without-h1-fails', referenceWithoutH1Fails],
+  ['reference-without-lead-line-fails', referenceWithoutLeadLineFails],
+  ['wrapped-lead-line-accepted', wrappedLeadLineAccepted],
+  ['long-reference-needs-contents', longReferenceNeedsContents],
+  ['bare-reference-pointer-fails', bareReferencePointerFails],
+  ['linked-or-fenced-reference-pointer-accepted', linkedOrFencedReferencePointerAccepted],
 ];
 
 async function main() {

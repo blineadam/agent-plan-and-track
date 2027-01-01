@@ -1,5 +1,7 @@
 # Behavioral smokes
 
+Read this before adding, running, or scoring a behavioral-smoke case.
+
 ## Contents
 
 - What it measures

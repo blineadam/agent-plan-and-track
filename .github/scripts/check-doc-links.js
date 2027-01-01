@@ -7,6 +7,8 @@
  * wiki-links, a moved doc leaves dead relative links, and a new skill can
  * ship without a catalog entry. Ideas adapted from LilMGenius/paperthin's
  * link and catalog checks (see docs/credits.md), rewritten in Node built-ins.
+ * Also guards the markdown shape conventions a script can check: the doc
+ * bullet marker, and how a SKILL.md and its reference files fit together.
  *
  * Invocation: node .github/scripts/check-doc-links.js [repo-root]
  * With no argument, the repo root is resolved relative to this script's own
@@ -19,9 +21,12 @@
  *     rules/*.md
  *   link scope: the wiki-link scope plus README.md, AGENTS.md, docs/*.md
  *   skills: each skills/<name>/ directory containing SKILL.md
+ *   doc prose: README.md, AGENTS.md, docs/*.md
+ *   reference files: skills/<name>/references/*.md
  * Rules (a) and (b) skip fenced code blocks and inline code spans, since a
  * link written inside code is an example, not a link. Rule (c) skips fenced
- * blocks only, since real catalog entries name skills in inline code. Each
+ * blocks only, since real catalog entries name skills in inline code, and so
+ * does rule (f), which looks for a pointer written as inline code. Each
  * file is scanned whole rather than line by line, so a code span wrapped
  * across lines (until a blank line ends the paragraph) and a link
  * destination after one line break are both handled.
@@ -42,6 +47,13 @@
  *       are ignored; #fragment and ?query are stripped before the check.
  *   (c) catalog sync: every skill name must appear as a token (bounded by
  *       characters outside [A-Za-z0-9_-]) in docs/skills.md.
+ *   (d) bullet marker: doc prose uses "-", never "*". A fenced block quoting
+ *       external template text is exempt.
+ *   (e) reference shape: a reference file opens with an H1, its first
+ *       paragraph has a "Read this when/before ..." lead line, and past 100
+ *       lines it has a "## Contents" list.
+ *   (f) reference pointer: a SKILL.md names its references/<file>.md as a
+ *       markdown link, never as bare inline code.
  *
  * Failure format: FAIL: <file>:<line>: <rule>: <target> <problem>; fix: <hint>
  * A missing scope directory or docs/skills.md throws loudly instead of
@@ -66,6 +78,12 @@ const LINK_TITLE = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)
 // A backslash before ASCII punctuation is a markdown escape, removed before
 // the destination is resolved.
 const ESCAPED_PUNCTUATION = /\\([!-/:-@[-`{-~])/g;
+const STAR_BULLET = /^[ \t]*\*[ \t]/gm;
+const LEAD_LINE = /\bRead this (?:when|before)\b/;
+const CONTENTS_HEADING = /^## Contents[ \t]*$/m;
+const CONTENTS_LINE_LIMIT = 100;
+// The lookbehind skips a pointer whose link label is itself inline code.
+const BARE_REFERENCE_POINTER = /(?<!\[)`(references\/[^`\s]+\.md)`/g;
 
 // --- File discovery ---
 
@@ -271,6 +289,29 @@ function resolveTarget(file, rawTarget) {
 
 // --- Rules ---
 
+// Returns the problems with one reference file's shape, each as
+// "<what> <problem>; fix: <hint>".
+function referenceShapeProblems(content) {
+  const text = unfencedText(content);
+  const problems = [];
+  const [first, ...rest] = text.split('\n');
+  if (!first.startsWith('# ')) {
+    problems.push('the first line is not an H1; fix: open the file with "# <title>"');
+  }
+  const body = first.startsWith('# ') ? rest.join('\n') : text;
+  const firstParagraph = body.trim().split(/\n[ \t]*\n/)[0].replace(/\s+/g, ' ');
+  if (!LEAD_LINE.test(firstParagraph)) {
+    problems.push('the first paragraph has no lead line; fix: say "Read this when ..." or "Read this before ..." in it');
+  }
+  const lineCount = text.replace(/\n$/, '').split('\n').length;
+  if (lineCount > CONTENTS_LINE_LIMIT && !CONTENTS_HEADING.test(text)) {
+    problems.push(
+      `${lineCount} lines with no "## Contents" heading; fix: add a "## Contents" list after the lead line`
+    );
+  }
+  return problems;
+}
+
 function main() {
   const wikiFiles = [
     ...markdownIn(path.join(ROOT, 'skills'), true),
@@ -284,6 +325,7 @@ function main() {
     ...markdownIn(path.join(ROOT, 'docs'), false),
   ];
   const wikiSet = new Set(wikiFiles);
+  const docProseSet = new Set(linkFiles.filter((file) => !wikiSet.has(file)));
 
   const findings = [];
   let wikiCount = 0;
@@ -291,7 +333,27 @@ function main() {
 
   for (const file of linkFiles) {
     const label = relPath(file);
-    const text = blankInlineCode(unfencedText(fs.readFileSync(file, 'utf8')));
+    const content = fs.readFileSync(file, 'utf8');
+    const unfenced = unfencedText(content);
+    const text = blankInlineCode(unfenced);
+    if (docProseSet.has(file)) {
+      for (const match of text.matchAll(STAR_BULLET)) {
+        findings.push(`${label}:${lineAt(text, match.index)}: bullet-marker: "*" used as a bullet; fix: use "-"`);
+      }
+    }
+    if (/^skills\/[^/]+\/references\/[^/]+\.md$/.test(label)) {
+      for (const problem of referenceShapeProblems(content)) {
+        findings.push(`${label}:1: reference-shape: ${problem}`);
+      }
+    }
+    if (/^skills\/[^/]+\/SKILL\.md$/.test(label)) {
+      for (const match of unfenced.matchAll(BARE_REFERENCE_POINTER)) {
+        findings.push(
+          `${label}:${lineAt(unfenced, match.index)}: reference-pointer: ${match[1]} is bare inline code; ` +
+          `fix: write [${match[1]}](${match[1]})`
+        );
+      }
+    }
     if (wikiSet.has(file)) {
       for (const match of text.matchAll(WIKI_LINK)) {
         wikiCount += 1;

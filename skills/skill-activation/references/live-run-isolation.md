@@ -1,6 +1,6 @@
 # Live-run isolation and limits
 
-Covers the billable `--run` modes of `run-activation-cases.js` and
+Read this before any live run. Covers the billable `--run` modes of `run-activation-cases.js` and
 `run-behavioral-smokes.js`; [[skill-comply]] reaches it through this skill's
 isolation section. The Squid proxy recipe is the separate reference that
 SKILL.md names.

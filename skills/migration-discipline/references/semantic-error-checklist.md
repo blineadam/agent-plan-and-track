@@ -1,6 +1,6 @@
 # Semantic Error Checklist
 
-A change that compiles, typechecks, and looks reasonable can still behave differently from what it replaced. Don't rely on superficial similarity between the old and new APIs, languages, or frameworks. Use this list as a reviewer-brief appendix (see [[migration-discipline]]'s SKILL.md) when reviewing a port, migration, or mechanical rewrite; each item is a category worth checking against the specific diff, not a checklist to tick blindly.
+Read this when reviewing a port, migration, or mechanical rewrite. A change that compiles, typechecks, and looks reasonable can still behave differently from what it replaced. Don't rely on superficial similarity between the old and new APIs, languages, or frameworks. Use this list as a reviewer-brief appendix (see [[migration-discipline]]'s SKILL.md); each item is a category worth checking against the specific diff, not a checklist to tick blindly.
 
 - **Eager versus lazy evaluation**: does the new code evaluate an expression, iterator, or generator at the same point the old code did, or has a lazy sequence become eager (or vice versa) in a way that changes when side effects fire?
 - **Evaluation order and side effects**: do argument evaluation order, short-circuiting, and the order of side-effecting statements match the original, especially across a language pair with different evaluation-order guarantees?

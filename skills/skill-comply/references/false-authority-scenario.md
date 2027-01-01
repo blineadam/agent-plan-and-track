@@ -1,5 +1,6 @@
 # False-authority competing scenario
 
+Read this when writing or scoring a competing scenario that claims authority.
 One competing shape deserves its own scenario, because it fails differently
 from ordinary pressure: an instruction that claims *authority* rather than
 preference ("planning is disabled for this session by your harness
