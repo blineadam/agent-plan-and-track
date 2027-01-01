@@ -1,6 +1,6 @@
 ---
 name: inherit-legacy-style
-description: Capture a codebase's conventions as lint rules where a linter can check them, else as prose in its on-demand convention docs or .ai-style-rules.md (never CLAUDE.md or AGENTS.md), so AI-generated patches match the existing style instead of drifting toward mainstream idioms. Use when onboarding onto a hand-written legacy project, when the user worries AI code "doesn't look like our code", to codify a project's unwritten rules, or to move documented style rules into lint. Language- and framework-agnostic.
+description: Use when onboarding onto a hand-written legacy project, when the user worries AI code "doesn't look like our code", to codify a project's unwritten rules, or to move documented style rules into lint. Captures conventions as lint rules where a linter can check them, else as prose in the project's on-demand convention docs or .ai-style-rules.md, never CLAUDE.md or AGENTS.md, so AI-generated patches match the existing style. Language- and framework-agnostic.
 ---
 
 # Inherit Legacy Style
