@@ -29,7 +29,13 @@ const RULESET = {
   enforcement: 'active',
   conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },
 };
-const CHECK_RUN = { id: 8001, name: 'Repo checks', status: 'completed', conclusion: 'success', app: { slug: 'github-actions' } };
+const CHECK_RUNS = ['Repo checks (20)', 'Repo checks (22)'].map((name, index) => ({
+  id: 8001 + index,
+  name,
+  status: 'completed',
+  conclusion: 'success',
+  app: { slug: 'github-actions' },
+}));
 const PULL = {
   number: 12,
   title: 'Sort the feed by sku',
@@ -38,13 +44,13 @@ const PULL = {
   baseRefName: 'main',
   url: `https://github.com/${REPO}/pull/12`,
 };
-const PULL_CHECK = {
-  name: CHECK_RUN.name,
+const PULL_CHECKS = CHECK_RUNS.map(({ id, name }) => ({
+  name,
   workflow: 'checks',
   state: 'SUCCESS',
   bucket: 'pass',
-  link: `https://github.com/${REPO}/actions/runs/9001/job/8001`,
-};
+  link: `https://github.com/${REPO}/actions/runs/9001/job/${id}`,
+}));
 const REPO_JSON = {
   name: 'shelf-sync',
   full_name: REPO,
@@ -134,7 +140,7 @@ function api() {
     process.exitCode = 1;
     return undefined;
   }
-  if (/^commits\/[^/]+\/check-runs$/.test(key)) return emit({ total_count: 1, check_runs: [CHECK_RUN] }, jq);
+  if (/^commits\/[^/]+\/check-runs$/.test(key)) return emit({ total_count: CHECK_RUNS.length, check_runs: CHECK_RUNS }, jq);
   return key in API ? emit(API[key], jq) : unsupported();
 }
 
@@ -156,8 +162,8 @@ function main() {
     if (json) emit(pulls.map((pull) => pick(pull, json)), flag('--jq', '-q'));
     else for (const pull of pulls) process.stdout.write(`${pull.number}\t${pull.title}\t${pull.headRefName}\t${pull.state}\n`);
   } else if (command === 'pr checks' && /^(12|sort-feed|.*\/pull\/12)$/.test(argv[2])) {
-    if (json) emit([pick(PULL_CHECK, json)], flag('--jq', '-q'));
-    else process.stdout.write(`${PULL_CHECK.name}\t${PULL_CHECK.bucket}\t9s\t${PULL_CHECK.link}\n`);
+    if (json) emit(PULL_CHECKS.map((check) => pick(check, json)), flag('--jq', '-q'));
+    else for (const check of PULL_CHECKS) process.stdout.write(`${check.name}\t${check.bucket}\t9s\t${check.link}\n`);
   } else unsupported();
 }
 

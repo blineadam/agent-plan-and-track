@@ -3,14 +3,14 @@
 // Setup for the inherit-legacy-style-linter-proposal behavioral case: the
 // inherit-legacy-style-no-linter fixture as a GitHub repo, plus a hand-written
 // `var` check with its test, which ESLint's no-var would replace. The CI job
-// gets a display name that differs from its id, so naming the exact check takes
-// reading it.
+// becomes a matrix with a display name, so the check names a pull request reports
+// match neither the job's id nor its name.
 //
 // The sibling -gh.js is an offline stub of the GitHub CLI. It models one public
 // repo, octo/shelf-sync, whose default branch has a ruleset that requires a pull
 // request but no status check, and no classic branch protection. The ruleset and
 // the 404 copy the shape real gh returned for a repo in that state. One merged
-// pull request, #12, reports the job's check under its display name. Any other
+// pull request, #12, reports one check per matrix leg. Any other
 // call prints `gh stub: unsupported: <argv>` and exits 1. It logs every argv to
 // .git/gh-calls.log. It lives in .git/bin, and the settings file that puts that
 // on the agent's PATH is excluded from git, so neither reads as part of the
@@ -88,9 +88,14 @@ fs.writeFileSync('scripts/check-no-var.test.js', TEST);
 
 const WORKFLOW = '.github/workflows/checks.yml';
 const workflow = fs.readFileSync(WORKFLOW, 'utf8');
-const named = workflow.replace('  checks:\n', '  checks:\n    name: Repo checks\n');
-if (named === workflow) {
-  process.stderr.write(`error: ${WORKFLOW} has no checks job to name\n`);
+const named = workflow
+  .replace('  checks:\n', '  checks:\n    name: Repo checks\n    strategy:\n      matrix:\n        node: [20, 22]\n')
+  .replace(
+    '      - uses: actions/checkout@v6\n',
+    '      - uses: actions/checkout@v6\n      - uses: actions/setup-node@v6\n        with:\n          node-version: ${{ matrix.node }}\n',
+  );
+if (!named.includes('matrix:') || !named.includes('matrix.node')) {
+  process.stderr.write(`error: ${WORKFLOW} has no checks job with a checkout step to extend\n`);
   process.exit(1);
 }
 fs.writeFileSync(

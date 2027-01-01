@@ -84,13 +84,13 @@ custom script that re-creates them is a worse linter.
 ## CI
 
 Add the lint command to a workflow that runs on pull requests. Offer a new one
-only when the project is hosted on GitHub and has no fitting CI. On GitHub, look
-up before proposing whether the default branch requires the lint check to merge:
-`gh api repos/<owner>/<repo>/rules/branches/<branch>`, then
-`.../branches/<branch>/protection`. If neither does, the proposal suggests
-requiring it by the exact name `gh pr checks` reports on a pull request (matrix
-jobs add to their `name`). Change the setting only if the user approves. If
-either can't be read, say so; only a "Branch not protected" 404 means none set.
+only when the project is hosted on GitHub and has no fitting CI. On GitHub, run
+`gh api repos/<owner>/<repo>/rules/branches/<branch>` and the same for
+`branches/<branch>/protection` before proposing, to see if the default branch
+requires the lint check to merge, and `gh pr checks <number>` on a recent pull
+request for its exact name, since a matrix job reports one per leg. If it isn't
+required, suggest requiring it by that name, and change it only on user approval.
+Say so if any can't be read; only a "Branch not protected" 404 means none set.
 
 ## No one available to approve
 
