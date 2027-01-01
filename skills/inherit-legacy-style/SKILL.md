@@ -68,8 +68,8 @@ already states, and take the first form that fits:
 3. Prose, placed where the mode says, when the rule needs judgment or lint
    can't check it reliably.
 
-In a project with no linter, propose the ecosystem's standard one before any
-custom check script.
+For a language no linter covers, even in a project that lints another one,
+propose the ecosystem's standard linter before any custom check script.
 
 Prove a lint rule on this repo before proposing it, and never mass auto-fix
 what it finds. Change lint config, dependencies, CI, or the prose a rule
@@ -79,7 +79,7 @@ none of these, and report the lint candidates instead. The mode's own approval
 rules still decide whether a convention may be written as prose.
 
 Read [references/lint-first.md](references/lint-first.md) before proposing a
-lint rule, or when the project has no linter.
+lint rule, or when no linter covers one of the project's languages.
 
 ## First-time full scan
 
