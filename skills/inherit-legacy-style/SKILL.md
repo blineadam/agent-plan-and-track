@@ -68,6 +68,9 @@ already states, and take the first form that fits:
 3. Prose, placed where the mode says, when the rule needs judgment or lint
    can't check it reliably.
 
+In a project with no linter, propose the ecosystem's standard one before any
+custom check script.
+
 Prove a lint rule on this repo before proposing it, and never mass auto-fix
 what it finds. Change lint config, dependencies, CI, or the prose a rule
 replaces only after the user approves. Then move the rule, don't copy it:
