@@ -52,9 +52,10 @@ harness.
 - On Claude/Codex it also reads the payload's `prompt` and, when that prompt is
   question-shaped, appends the answer-shape nudge after the digest, backing the
   "answer the question asked" standing rule at the only event that fires before
-  the reply is written. Question detection ignores `?` inside fenced blocks and
-  inline code. Unreadable stdin, a non-JSON payload, or a missing `prompt` all
-  fail open to the digest alone, so the Copilot path (no prompt in a
+  the reply is written, and asking for 120 words or fewer unless the user wants
+  detail or an artifact. Question detection ignores `?` inside fenced blocks
+  and inline code. Unreadable stdin, a non-JSON payload, or a missing `prompt`
+  all fail open to the digest alone, so the Copilot path (no prompt in a
   `postToolUse` payload) is unaffected. Fixtures:
   `hooks/scripts/run-core-rules-digest-fixtures.js`.
 - Locates the digest via `../core-rules.md` relative to itself, so it needs no
