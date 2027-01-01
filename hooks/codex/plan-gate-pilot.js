@@ -201,7 +201,9 @@ function withScopeLock(c, fn) {
         fd = fs.openSync(lock, 'wx', 0o600);
         break;
       } catch (err) {
-        if (!err || err.code !== 'EEXIST') return null;
+        // Windows fails the open with EPERM, not EEXIST, while the holder's
+        // delete of the lock file is pending, so EPERM also means "wait".
+        if (!err || !['EEXIST', 'EPERM'].includes(err.code)) return null;
         try {
           if (Date.now() - fs.statSync(lock).mtimeMs > 5000) {
             fs.unlinkSync(lock);

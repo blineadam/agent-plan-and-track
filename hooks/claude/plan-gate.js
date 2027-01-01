@@ -343,7 +343,9 @@ function withSessionLock(sessionId, input, fn) {
         fd = fs.openSync(lockPath, 'wx');
         break;
       } catch (err) {
-        if (!err || err.code !== 'EEXIST') break; // unexpected error: run unlocked
+        // Windows fails the open with EPERM, not EEXIST, while the holder's
+        // delete of the lock file is pending, so EPERM also means "wait".
+        if (!err || !['EEXIST', 'EPERM'].includes(err.code)) break; // unexpected error: run unlocked
         try {
           // Reclaim a lock abandoned by a crashed hook process instead of
           // waiting out the full deadline on every subsequent call.

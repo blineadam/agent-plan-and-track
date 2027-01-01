@@ -24,6 +24,7 @@
     { "id": "mutation-old-scope-compatibility", "expect": "missing-mutations-defaults-empty" },
     { "id": "mutation-legacy-baseline-compatibility", "expect": "old-baseline-denies-until-session-refresh" },
     { "id": "mutation-concurrent", "expect": "one-allow-one-deny" },
+    { "id": "mutation-lock-eperm", "expect": "deny-after-retry-then-fail-open" },
     { "id": "mutation-plan-unlock", "expect": "valid-apply-patch-stamp-allows-retry" },
     { "id": "mutation-wrapper-current-plan", "expect": "session-new-valid-plan-allows-wrapper-retry" },
     { "id": "mutation-missing-tasks-startup", "expect": "missing-tasks-starts-with-empty-baseline" },

@@ -10,6 +10,7 @@
     { "id": "gh-r-global-opt-counts", "expect": "silent" },
     { "id": "threshold-escalation-denies-second", "expect": "deny-on-second-call" },
     { "id": "single-call-union-denies", "expect": "deny-on-first-call" },
+    { "id": "mutation-lock-eperm", "expect": "deny-after-retry-then-unlocked-deny" },
     { "id": "stamped-session-bypasses-threshold", "expect": "silent-after-stamp" },
     { "id": "warn-mode-demotes", "expect": "warn-context" },
     { "id": "disabled-mode-silent", "expect": "silent" },
