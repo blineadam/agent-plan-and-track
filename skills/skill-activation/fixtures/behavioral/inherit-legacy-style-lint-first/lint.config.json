@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "id": "no-var",
+      "dir": "src",
+      "pattern": "\\bvar\\s+[A-Za-z_$]",
+      "message": "Declare with const or let",
+      "severity": "error"
+    }
+  ]
+}

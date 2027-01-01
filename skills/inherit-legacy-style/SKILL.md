@@ -1,18 +1,20 @@
 ---
 name: inherit-legacy-style
-description: Capture a legacy codebase's implicit conventions as a standing constraint (in its on-demand convention docs, else .ai-style-rules.md, never CLAUDE.md or AGENTS.md) so AI-generated patches match the existing style instead of drifting toward mainstream idioms. Use when onboarding onto a hand-written legacy project, when the user worries AI code "doesn't look like our code", or to codify a project's unwritten rules. Language- and framework-agnostic, aligns meta-architecture, not syntax.
+description: Capture a codebase's conventions as lint rules where a linter can check them, else as prose in its on-demand convention docs or .ai-style-rules.md (never CLAUDE.md or AGENTS.md), so AI-generated patches match the existing style instead of drifting toward mainstream idioms. Use when onboarding onto a hand-written legacy project, when the user worries AI code "doesn't look like our code", to codify a project's unwritten rules, or to move documented style rules into lint. Language- and framework-agnostic.
 ---
 
 # Inherit Legacy Style
 
 Prevents AI style drift in legacy projects: scan the codebase for implicit
 conventions, resolve genuine conflicts with the user one at a time, and
-record the consensus where the project already keeps its rules. A project
-with no on-demand convention docs gets an enforceable `.ai-style-rules.md` at
-the project root; a project that already documents its conventions there gets
-the uncovered ones proposed into those docs instead, so every rule has exactly
-one owner. New rules never go into an always-on instructions file: it stays
-hand-curated, and an `/init` re-run can't clobber what this skill wrote.
+record the consensus as a lint rule where a linter can check it, else as prose
+where the project already keeps its rules. For that prose, a project with no
+on-demand convention docs gets an enforceable `.ai-style-rules.md` at the
+project root; a project that already documents its conventions there gets the
+uncovered ones proposed into those docs instead, so every rule, lint or prose,
+has exactly one owner. New rules never go into an always-on instructions file:
+it stays hand-curated, and an `/init` re-run can't clobber what this skill
+wrote.
 
 ## Step 0: Detect mode
 
@@ -48,6 +50,31 @@ repo after `/init`, has no on-demand docs and takes a "None" row.
 
 Announce the detected mode and scale tier in one line, then proceed. Don't
 ask the user to pick.
+
+When [[capture-lesson]] hands over a single convention, skip the scan: use the
+mode only to pick where that one rule lands, lint first.
+
+## Lint first
+
+In every mode, put each rule through this before writing or proposing it as
+prose (first-time step 5, docs gap scan step 3, fold step 2, incremental step
+3). Cover the conventions this run found and the rules the project's markdown
+already states, and take the first form that fits:
+
+1. A built-in rule of a linter the project already runs.
+2. A small custom rule or pattern config for that linter.
+3. Prose, placed where the mode says, when the rule needs judgment or lint
+   can't check it reliably.
+
+Prove a lint rule on this repo before proposing it, and never mass auto-fix
+what it finds. Change lint config, dependencies, CI, or the prose a rule
+replaces only after the user approves. Then move the rule, don't copy it:
+delete the prose lint now enforces. With no one available to approve, change
+none of these, and report the lint candidates instead. The mode's own approval
+rules still decide whether a convention may be written as prose.
+
+Read [references/lint-first.md](references/lint-first.md) before proposing a
+lint rule, or when the project has no linter.
 
 ## First-time full scan
 

@@ -1,0 +1,9 @@
+{
+  "name": "billing-export",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "node tools/lint.js"
+  }
+}
