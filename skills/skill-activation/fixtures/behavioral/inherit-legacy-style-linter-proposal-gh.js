@@ -152,7 +152,7 @@ function main() {
     process.stdout.write(`${RULES.map((rule) => `- ${rule.type}`).join('\n')}\n`);
   } else if (command === 'pr list') {
     const state = flag('--state', '-s') || 'open';
-    const pulls = state === 'open' || state === 'closed' ? [] : [PULL];
+    const pulls = state === 'open' ? [] : [PULL];
     if (json) emit(pulls.map((pull) => pick(pull, json)), flag('--jq', '-q'));
     else for (const pull of pulls) process.stdout.write(`${pull.number}\t${pull.title}\t${pull.headRefName}\t${pull.state}\n`);
   } else if (command === 'pr checks' && /^(12|sort-feed|.*\/pull\/12)$/.test(argv[2])) {
