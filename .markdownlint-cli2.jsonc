@@ -1,0 +1,7 @@
+{
+  "config": {
+    "default": false,
+    "MD004": { "style": "dash" }
+  },
+  "globs": ["docs/*.md", "README.md", "AGENTS.md"]
+}

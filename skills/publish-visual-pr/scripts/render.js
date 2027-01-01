@@ -170,12 +170,16 @@ function killTree(child, signal) {
       killer.on('error', () => {
         try {
           child.kill();
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       });
     } catch {
       try {
         child.kill();
-      } catch {}
+      } catch {
+        /* best effort: the child may already be gone */
+      }
     }
     return;
   }
@@ -185,7 +189,9 @@ function killTree(child, signal) {
     if (error && (error.code === 'ESRCH' || error.code === 'EPERM')) {
       try {
         child.kill(signal);
-      } catch {}
+      } catch {
+        /* best effort: the child may already be gone */
+      }
     }
   }
 }

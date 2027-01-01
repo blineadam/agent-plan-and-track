@@ -268,20 +268,6 @@ async function escapedBacktickIsProse(dir) {
   expectPass(dir, { 'skills/beta/SKILL.md': '# beta\n\nText \\\\`[bad](missing.md) [[ghost]]` here.\n' });
 }
 
-async function starBulletInDocsFails(dir) {
-  expectFail(dir, { 'docs/other.md': '# Other\n\n- ok\n  * nested\n' }, 'docs/other.md:4', 'bullet-marker');
-}
-
-// Emphasis, a thematic break, a line that opens with inline code, fenced
-// quotes, and files outside the doc-prose scope are not bullets this rule
-// covers.
-async function starOutsideDocBulletsIgnored(dir) {
-  expectPass(dir, {
-    'docs/other.md': '# Other\n\n*emphasis* and\n**bold** text\n\n* * *\n\n`name` * value\n\n```md\n* quoted template\n```\n',
-    'skills/beta/SKILL.md': '# beta\n\n* out of scope\n',
-  });
-}
-
 async function referenceWithoutH1Fails(dir) {
   expectFail(
     dir,
@@ -381,8 +367,6 @@ const CASES = [
   ['wrapped-reference-definition-fails', wrappedReferenceDefinitionFails],
   ['escaped-destination-resolves', escapedDestinationResolves],
   ['escaped-backtick-is-prose', escapedBacktickIsProse],
-  ['star-bullet-in-docs-fails', starBulletInDocsFails],
-  ['star-outside-doc-bullets-ignored', starOutsideDocBulletsIgnored],
   ['reference-without-h1-fails', referenceWithoutH1Fails],
   ['reference-without-lead-line-fails', referenceWithoutLeadLineFails],
   ['wrapped-lead-line-accepted', wrappedLeadLineAccepted],

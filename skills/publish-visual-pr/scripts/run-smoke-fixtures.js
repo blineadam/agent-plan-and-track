@@ -794,7 +794,9 @@ async function main() {
       if (!case9ExitResult) {
         try {
           case9Child.kill('SIGKILL');
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       }
       const case9Survivors = spawnSync('pgrep', ['-f', case9Marker], { encoding: 'utf8' });
       report(
@@ -817,7 +819,9 @@ async function main() {
         .filter(Boolean)) {
         try {
           process.kill(Number(pid), 'SIGKILL');
-        } catch {}
+        } catch {
+          /* best effort: the child may already be gone */
+        }
       }
     }
 

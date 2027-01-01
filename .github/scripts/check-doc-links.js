@@ -7,8 +7,8 @@
  * wiki-links, a moved doc leaves dead relative links, and a new skill can
  * ship without a catalog entry. Ideas adapted from LilMGenius/paperthin's
  * link and catalog checks (see docs/credits.md), rewritten in Node built-ins.
- * Also guards the markdown shape conventions a script can check: the doc
- * bullet marker, and how a SKILL.md and its reference files fit together.
+ * Also guards the markdown shape conventions a script can check: how a
+ * SKILL.md and its reference files fit together.
  *
  * Invocation: node .github/scripts/check-doc-links.js [repo-root]
  * With no argument, the repo root is resolved relative to this script's own
@@ -21,12 +21,11 @@
  *     rules/*.md
  *   link scope: the wiki-link scope plus README.md, AGENTS.md, docs/*.md
  *   skills: each skills/<name>/ directory containing SKILL.md
- *   doc prose: README.md, AGENTS.md, docs/*.md
  *   reference files: skills/<name>/references/*.md
  * Rules (a) and (b) skip fenced code blocks and inline code spans, since a
  * link written inside code is an example, not a link. Rule (c) skips fenced
  * blocks only, since real catalog entries name skills in inline code, and so
- * does rule (f), which looks for a pointer written as inline code. Each
+ * does rule (e), which looks for a pointer written as inline code. Each
  * file is scanned whole rather than line by line, so a code span wrapped
  * across lines (until a blank line ends the paragraph) and a link
  * destination after one line break are both handled.
@@ -47,12 +46,10 @@
  *       are ignored; #fragment and ?query are stripped before the check.
  *   (c) catalog sync: every skill name must appear as a token (bounded by
  *       characters outside [A-Za-z0-9_-]) in docs/skills.md.
- *   (d) bullet marker: doc prose uses "-", never "*". A fenced block quoting
- *       external template text is exempt.
- *   (e) reference shape: a reference file opens with an H1, its first
+ *   (d) reference shape: a reference file opens with an H1, its first
  *       paragraph has a "Read this when/before ..." lead line, and past 100
  *       lines it has a "## Contents" list.
- *   (f) reference pointer: a SKILL.md names its references/<file>.md as an
+ *   (e) reference pointer: a SKILL.md names its references/<file>.md as an
  *       inline markdown link, never as bare inline code. The inline form is
  *       the convention, so a code span in a reference-style link fails too.
  *
@@ -79,8 +76,6 @@ const LINK_TITLE = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)
 // A backslash before ASCII punctuation is a markdown escape, removed before
 // the destination is resolved.
 const ESCAPED_PUNCTUATION = /\\([!-/:-@[-`{-~])/g;
-const STAR_BULLET = /^[ \t]*\*[ \t]/gm;
-const THEMATIC_BREAK = /^[ \t]*(?:\*[ \t]*){3,}$/;
 const LEAD_LINE = /\bRead this (?:when|before)\b/;
 const CONTENTS_HEADING = /^## Contents[ \t]*$/m;
 const LIST_ITEM = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\S/m;
@@ -309,18 +304,6 @@ function resolveTarget(file, rawTarget) {
 
 // --- Rules ---
 
-// Returns the offset of every "*" list marker. Matching the unfenced text
-// keeps a line that opens with inline code from looking indented, and the
-// code-blanked copy rules out a marker inside a wrapped code span.
-function starBulletOffsets(unfenced, blanked) {
-  return Array.from(unfenced.matchAll(STAR_BULLET), (match) => match.index + match[0].indexOf('*'))
-    .filter((at) => blanked[at] === '*')
-    .filter((at) => {
-      const end = unfenced.indexOf('\n', at);
-      return !THEMATIC_BREAK.test(unfenced.slice(at, end === -1 ? undefined : end));
-    });
-}
-
 function hasContentsList(text) {
   const heading = text.match(CONTENTS_HEADING);
   if (!heading) return false;
@@ -364,7 +347,6 @@ function main() {
     ...markdownIn(path.join(ROOT, 'docs'), false),
   ];
   const wikiSet = new Set(wikiFiles);
-  const docProseSet = new Set(linkFiles.filter((file) => !wikiSet.has(file)));
 
   const findings = [];
   let wikiCount = 0;
@@ -375,11 +357,6 @@ function main() {
     const content = fs.readFileSync(file, 'utf8');
     const unfenced = unfencedText(content);
     const text = blankInlineCode(unfenced);
-    if (docProseSet.has(file)) {
-      for (const at of starBulletOffsets(unfenced, text)) {
-        findings.push(`${label}:${lineAt(text, at)}: bullet-marker: "*" used as a bullet; fix: use "-"`);
-      }
-    }
     if (/^skills\/[^/]+\/references\/[^/]+\.md$/.test(label)) {
       for (const problem of referenceShapeProblems(content)) {
         findings.push(`${label}:1: reference-shape: ${problem}`);

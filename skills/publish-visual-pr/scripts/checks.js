@@ -112,7 +112,6 @@ function writeDataUrlPng(dataUrl, outputPath) {
   fs.writeFileSync(outputPath, Buffer.from(base64, 'base64'));
 }
 
-/* eslint-disable */
 // Runs inside the Playwright page via page.evaluate. Browser globals
 // (Image, document, localStorage-free canvas work) are intentional here.
 async function diffAndCropInPage({ beforeDataUrl, afterDataUrl, cropRect, permittedRects, scale }) {
@@ -211,7 +210,6 @@ async function diffAndCropInPage({ beforeDataUrl, afterDataUrl, cropRect, permit
     afterCropDataUrl: crop(afterImage, cropRect),
   };
 }
-/* eslint-enable */
 
 /** Write focused crops and report visual changes outside permitted rectangles. */
 async function diffAndCrop(

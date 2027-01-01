@@ -14,23 +14,16 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
 ## JS hooks
 
 - A hook script opens with a JSDoc header (purpose, wire dialects, config env
-  vars) and `'use strict'`, defines `main()` last, and calls it only from a
+  vars) above `'use strict'`, defines `main()` last, and calls it only from a
   top-level `try { main() } catch { ...fail open... }`. Every hook fails open
   and never lets an error escape uncaught. `gateguard.js` and `git-guard.js`
   emit an explicit allow decision on failure because Copilot's `PreToolUse`
   is fail-closed; the other hooks simply exit 0.
-- Flag a `catch {}` with zero recovery action. A catch either assigns or
-  returns a self-evidently safe default (`''`, `null`, `{}`, `[]`), which needs
-  no comment, or carries a one-line `/* why */` comment or a
-  `process.stderr.write('[Tag] ...')` diagnostic when the fallback changes
-  control flow, retries, or picks a non-obvious value. The one exception is a
-  catch around a best-effort kill of a child process (the
-  `child.kill()`/`process.kill()` fallbacks in the live-run helpers,
-  including `skills/skill-comply/scripts/run-codex-cases.js`, `render.js`, and
-  `run-smoke-fixtures.js`), which may be empty. Don't flag the existing empty
-  catches in the executable probes of `run-activation-cases.js` and
-  `run-behavioral-smokes.js` or in `run-behavioral-smokes.js`'s agents-dir
-  read, which are known defects.
+- Flag a catch whose fallback changes control flow, retries, or picks a
+  non-obvious value without a one-line `/* why */` comment or a
+  `process.stderr.write('[Tag] ...')` diagnostic saying why. A catch that
+  assigns or returns a self-evidently safe default (`''`, `null`, `{}`, `[]`)
+  needs no comment.
 - Every hook script that reads JSON from stdin uses a `readStdin()` helper that
   returns `''` on any read failure, then `JSON.parse(readStdin() || '{}')` in
   its own try/catch that falls back to `{}` or a safe exit.
@@ -44,15 +37,11 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
   `hooks/codex/plan-gate-pilot.js`, and `hooks/git-guard.js`), and
   `detectOutwardMutations` (the two plan-gate files, while `git-guard.js` has
   its own `detectDestructiveGit`).
-- `camelCase` for variables and functions, except wire-format fields mirrored
-  verbatim from a payload the script didn't design (`tool_name`,
-  `tool_input`, `session_id`), which keep their snake_case. A script's own
-  JSON report keys are outside this rule.
-- `require`s are alphabetical, Node core modules only, no npm dependencies.
-  The one exception is `skills/publish-visual-pr/scripts/render.js`, which
-  requires `playwright` at call time; don't flag it. Don't flag
-  `run-activation-cases.js` and `run-behavioral-smokes.js` listing
-  `child_process` last, a known defect.
+- Don't flag a snake_case property mirrored verbatim from a payload the script
+  didn't design (`tool_name`, `tool_input`, `session_id`), or the case of a
+  script's own JSON report keys.
+- `require`s are alphabetical. Don't flag `run-activation-cases.js` and
+  `run-behavioral-smokes.js` listing `child_process` last, a known defect.
 - Env var flags are `SCREAMING_SNAKE_CASE`, prefixed by the owning script or
   skill (`GATEGUARD_DISABLED`, `DELIVERY_GATE_BLOCK`,
   `COMPACT_CONTEXT_THRESHOLD`), `PT_` for the installers, or a shared family
@@ -91,7 +80,7 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
 ## CI guard scripts
 
 - `.github/scripts/*.js` guards enforce a convention the instruction files
-  state. They share a hook's JSDoc header and `'use strict'`, but
+  state. They share a hook's JSDoc header, but
   `'use strict'` comes right after the shebang, and a guard hard-fails loudly
   (nonzero exit) on a real violation instead of failing open. Flag a new
   guard that swallows an error into a soft warning or copies a hook's
@@ -119,12 +108,8 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
 
 ## Skill maintenance scripts
 
-- Skill scripts live at `skills/<name>/scripts/`, use Node core modules only,
-  and are self-contained, since sibling skills share no module root. The one
-  npm dependency is `playwright`, required at call time by
-  `skills/publish-visual-pr/scripts/render.js`, whose header explains it, so
-  don't flag that require; any other npm dependency under
-  `skills/**/scripts/` is a violation.
+- Skill scripts live at `skills/<name>/scripts/` and are self-contained, since
+  sibling skills share no module root.
 - Don't propose factoring the live-run process-control helpers
   (`liveCaseTimeout`, `terminateChildTree`, `handleParentSignal`,
   `runChildCase`, `LIVE_CASE_TIMEOUT_MS`) into a shared module. They are
