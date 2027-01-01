@@ -1,5 +1,8 @@
 # Screenshot manifest
 
+Read this before writing a repository's screenshot manifest or running the
+capture command.
+
 ## Contents
 
 - Running the capture command (`NODE_PATH` and install)

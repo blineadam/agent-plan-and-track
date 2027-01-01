@@ -55,13 +55,9 @@ come from `.ai-style-rules.md`, `AGENTS.md`, `rules/agent-guidelines.md`,
 - Detail a `SKILL.md` offloads lives in a flat `references/<kebab-name>.md`
   beside it. The SKILL.md keeps the condensed rule inline and closes that
   section with a markdown-link pointer (`Read [references/x.md](references/x.md)
-  when/before <trigger>`). Flag a new pointer written as bare backticks, a
-  new reference file that doesn't open with an H1 and a `Read this
-  when/before ...` lead line, and one past about 100 lines with no
-  `## Contents` list. Don't re-flag the existing `yeet` and
-  `inherit-legacy-style` bare-backtick pointers, `publish-visual-pr`'s
-  mid-section manifest pointer, or the existing reference files without a
-  lead line, which are known defects.
+  when/before <trigger>`). Flag a new pointer placed mid-section or with no
+  trigger. Don't re-flag `publish-visual-pr`'s mid-section manifest pointer, a
+  known defect.
 - Cross-skill references in a skill body use `[[skill-name]]` wiki-link
   syntax instead of duplicating another skill's content.
 - New skills default to portable across Claude, Codex, and Copilot. Flag a
@@ -151,11 +147,6 @@ come from `.ai-style-rules.md`, `AGENTS.md`, `rules/agent-guidelines.md`,
   from the README or `AGENTS.md`. Flag a README or `AGENTS.md` section that
   has grown into a reference table or per-item enumeration, as a candidate
   for extraction to `docs/`.
-- Use `-` as the bullet marker in doc prose (`docs/*.md`, `README.md`,
-  `AGENTS.md`), never `*`, except inside a fenced block quoting external
-  template text. Flag any other `*`-marked bullet outside a fence; don't
-  re-flag `docs/tag-and-release.md`'s six-item pre-publish checklist, the one
-  known exception.
 
 ## `.ai-style-rules.md` records current state
 

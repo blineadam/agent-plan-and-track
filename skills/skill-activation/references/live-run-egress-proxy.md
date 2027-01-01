@@ -1,8 +1,8 @@
 # Live-Run Egress Proxy
 
-Working recipe for the allowlisting forward proxy [[skill-activation]]'s
-Phase 2 points sandboxed `--run` cases at. See that SKILL.md for when to use
-it; this file is the mechanics.
+Read this when setting up the allowlisting forward proxy that
+[[skill-activation]]'s Phase 2 points sandboxed `--run` cases at. This file is
+the mechanics; that SKILL.md says when to use the proxy.
 
 ## Contents
 

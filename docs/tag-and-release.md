@@ -54,12 +54,12 @@ Replace `<previous-tag>` and `<new-tag>` with the actual release tags.
 
 Before publishing, verify that:
 
-* every item represents a distinct high-level change
-* lower-level supporting work has been omitted
-* the usefulness section does not make unsupported claims
-* the changelog comparison URL uses the correct tags
-* the drafted notes have been run through the `humanizer` skill, using the most recent previous release's notes as the voice-calibration sample, with any flagged patterns fixed
-* the version bump (patch/minor/major) matches the Choosing the version guidance above
+- every item represents a distinct high-level change
+- lower-level supporting work has been omitted
+- the usefulness section does not make unsupported claims
+- the changelog comparison URL uses the correct tags
+- the drafted notes have been run through the `humanizer` skill, using the most recent previous release's notes as the voice-calibration sample, with any flagged patterns fixed
+- the version bump (patch/minor/major) matches the Choosing the version guidance above
 
 Then publish with `gh release create <new-tag> --target <sha> --title <new-tag> --notes-file <file>`, which mints the tag and the release together in one call, and report the tag and release URL.
 
