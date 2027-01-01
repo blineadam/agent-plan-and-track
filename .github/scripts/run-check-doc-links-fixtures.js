@@ -272,11 +272,12 @@ async function starBulletInDocsFails(dir) {
   expectFail(dir, { 'docs/other.md': '# Other\n\n- ok\n  * nested\n' }, 'docs/other.md:4', 'bullet-marker');
 }
 
-// Emphasis, fenced quotes, and files outside the doc-prose scope are not
-// bullets this rule covers.
+// Emphasis, a thematic break, a line that opens with inline code, fenced
+// quotes, and files outside the doc-prose scope are not bullets this rule
+// covers.
 async function starOutsideDocBulletsIgnored(dir) {
   expectPass(dir, {
-    'docs/other.md': '# Other\n\n*emphasis* and\n**bold** text\n\n```md\n* quoted template\n```\n',
+    'docs/other.md': '# Other\n\n*emphasis* and\n**bold** text\n\n* * *\n\n`name` * value\n\n```md\n* quoted template\n```\n',
     'skills/beta/SKILL.md': '# beta\n\n* out of scope\n',
   });
 }
@@ -309,7 +310,14 @@ async function wrappedLeadLineAccepted(dir) {
 async function longReferenceNeedsContents(dir) {
   const body = (lines) => `# x\n\nRead this when x happens.\n${'line\n'.repeat(lines - 3)}`;
   expectPass(dir, { 'skills/alpha/references/x.md': body(100) });
-  expectPass(dir, { 'skills/alpha/references/x.md': `${body(101)}\n## Contents\n` });
+  expectPass(dir, { 'skills/alpha/references/x.md': `${body(101)}\n## Contents\n\nTopics:\n\n- one\n` });
+  // An empty Contents section does not count, even with a list further down.
+  expectFail(
+    dir,
+    { 'skills/alpha/references/x.md': `${body(101)}\n## Contents\n\n## Next\n\n- one\n` },
+    'skills/alpha/references/x.md:1',
+    '## Contents'
+  );
   expectFail(
     dir,
     { 'skills/alpha/references/x.md': body(101) },
@@ -327,12 +335,22 @@ async function bareReferencePointerFails(dir) {
   );
 }
 
+async function bracketedPointerWithoutLinkFails(dir) {
+  expectFail(
+    dir,
+    { 'skills/alpha/SKILL.md': '# alpha\n\nSee [`references/x.md`] when x.\n' },
+    'skills/alpha/SKILL.md:3',
+    'references/x.md'
+  );
+}
+
 async function linkedOrFencedReferencePointerAccepted(dir) {
   expectPass(dir, {
     'skills/alpha/SKILL.md': [
       '# alpha',
       '',
       'Read [`references/x.md`](references/x.md) when x.',
+      '[Read [the] `references/x.md` file](references/x.md) when x.',
       '',
       '```md',
       'Read `references/x.md` when x.',
@@ -370,6 +388,7 @@ const CASES = [
   ['wrapped-lead-line-accepted', wrappedLeadLineAccepted],
   ['long-reference-needs-contents', longReferenceNeedsContents],
   ['bare-reference-pointer-fails', bareReferencePointerFails],
+  ['bracketed-pointer-without-link-fails', bracketedPointerWithoutLinkFails],
   ['linked-or-fenced-reference-pointer-accepted', linkedOrFencedReferencePointerAccepted],
 ];
 

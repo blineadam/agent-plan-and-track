@@ -79,11 +79,12 @@ const LINK_TITLE = /^(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)
 // the destination is resolved.
 const ESCAPED_PUNCTUATION = /\\([!-/:-@[-`{-~])/g;
 const STAR_BULLET = /^[ \t]*\*[ \t]/gm;
+const THEMATIC_BREAK = /^[ \t]*(?:\*[ \t]*){3,}$/;
 const LEAD_LINE = /\bRead this (?:when|before)\b/;
 const CONTENTS_HEADING = /^## Contents[ \t]*$/m;
+const LIST_ITEM = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\S/m;
 const CONTENTS_LINE_LIMIT = 100;
-// The lookbehind skips a pointer whose link label is itself inline code.
-const BARE_REFERENCE_POINTER = /(?<!\[)`(references\/[^`\s]+\.md)`/g;
+const REFERENCE_CODE_SPAN = /`(references\/[^`\s]+\.md)`/g;
 
 // --- File discovery ---
 
@@ -267,6 +268,24 @@ function linkTargets(text) {
   return targets;
 }
 
+// Returns [start, end) for the label of every inline link in the (unfenced,
+// code-blanked) text, pairing each closing bracket with its own opener.
+function linkLabelRanges(text) {
+  const ranges = [];
+  const openers = [];
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '\\') {
+      i += 1;
+    } else if (text[i] === '[') {
+      openers.push(i);
+    } else if (text[i] === ']' && openers.length > 0) {
+      const start = openers.pop();
+      if (text[i + 1] === '(' && parseInlineTarget(text, i + 2) !== null) ranges.push([start, i]);
+    }
+  }
+  return ranges;
+}
+
 // Returns the on-disk path a link target points at, or null for targets this
 // checker ignores (URI scheme, protocol-relative, pure #anchor, empty).
 function resolveTarget(file, rawTarget) {
@@ -289,6 +308,25 @@ function resolveTarget(file, rawTarget) {
 
 // --- Rules ---
 
+// Returns the offset of every "*" list marker. Matching the unfenced text
+// keeps a line that opens with inline code from looking indented, and the
+// code-blanked copy rules out a marker inside a wrapped code span.
+function starBulletOffsets(unfenced, blanked) {
+  return Array.from(unfenced.matchAll(STAR_BULLET), (match) => match.index + match[0].indexOf('*'))
+    .filter((at) => blanked[at] === '*')
+    .filter((at) => {
+      const end = unfenced.indexOf('\n', at);
+      return !THEMATIC_BREAK.test(unfenced.slice(at, end === -1 ? undefined : end));
+    });
+}
+
+function hasContentsList(text) {
+  const heading = text.match(CONTENTS_HEADING);
+  if (!heading) return false;
+  const section = text.slice(heading.index + heading[0].length).split(/^#{1,2} /m)[0];
+  return LIST_ITEM.test(section);
+}
+
 // Returns the problems with one reference file's shape, each as
 // "<what> <problem>; fix: <hint>".
 function referenceShapeProblems(content) {
@@ -304,9 +342,9 @@ function referenceShapeProblems(content) {
     problems.push('the first paragraph has no lead line; fix: say "Read this when ..." or "Read this before ..." in it');
   }
   const lineCount = text.replace(/\n$/, '').split('\n').length;
-  if (lineCount > CONTENTS_LINE_LIMIT && !CONTENTS_HEADING.test(text)) {
+  if (lineCount > CONTENTS_LINE_LIMIT && !hasContentsList(text)) {
     problems.push(
-      `${lineCount} lines with no "## Contents" heading; fix: add a "## Contents" list after the lead line`
+      `${lineCount} lines with no "## Contents" list; fix: add a "## Contents" list after the lead line`
     );
   }
   return problems;
@@ -337,8 +375,8 @@ function main() {
     const unfenced = unfencedText(content);
     const text = blankInlineCode(unfenced);
     if (docProseSet.has(file)) {
-      for (const match of text.matchAll(STAR_BULLET)) {
-        findings.push(`${label}:${lineAt(text, match.index)}: bullet-marker: "*" used as a bullet; fix: use "-"`);
+      for (const at of starBulletOffsets(unfenced, text)) {
+        findings.push(`${label}:${lineAt(text, at)}: bullet-marker: "*" used as a bullet; fix: use "-"`);
       }
     }
     if (/^skills\/[^/]+\/references\/[^/]+\.md$/.test(label)) {
@@ -347,7 +385,9 @@ function main() {
       }
     }
     if (/^skills\/[^/]+\/SKILL\.md$/.test(label)) {
-      for (const match of unfenced.matchAll(BARE_REFERENCE_POINTER)) {
+      const labels = linkLabelRanges(text);
+      for (const match of unfenced.matchAll(REFERENCE_CODE_SPAN)) {
+        if (labels.some(([start, end]) => match.index > start && match.index < end)) continue;
         findings.push(
           `${label}:${lineAt(unfenced, match.index)}: reference-pointer: ${match[1]} is bare inline code; ` +
           `fix: write [${match[1]}](${match[1]})`
