@@ -4,9 +4,10 @@
 
 The installer sets a model default for each harness (on Copilot and Codex so
 routine work does not run at top-tier cost, on Claude Code to run Opus
-throughout), plus an output style and an artifact toggle for Claude Code. These
-settings are repo-owned: every install restores the intended default, even on a
-machine that has drifted. What each default does depends on the harness:
+throughout), plus an output style, an artifact toggle, and an auto-background
+limit for Claude Code. These settings are repo-owned: every install restores the
+intended default, even on a machine that has drifted. What each default does
+depends on the harness:
 
 | Harness | Default | Effect |
 | --- | --- | --- |
@@ -16,6 +17,7 @@ machine that has drifted. What each default does depends on the harness:
 | Claude Code | `switchModelsOnFlag: true` | Switch models on a safety flag instead of stopping |
 | Claude Code | `outputStyle: Concise` | Trim narration in responses (needs Claude Code v2.1.237+) |
 | Claude Code | `enableArtifact: false` | Drop the Artifact tool, and its always-on schema, from sessions |
+| Claude Code | `env.CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS: "30000"` | Move a shell command still running after 30 seconds to the background |
 | Codex | `plan_mode_reasoning_effort: xhigh` | Plan mode: `xhigh`; execution unchanged |
 | Copilot | `model: auto` | Let Copilot choose per task; no fixed phase split |
 
@@ -24,9 +26,9 @@ toggle against the Claude Code settings documentation and covers what turning
 artifacts back on takes.
 
 Install with `PT_KEEP_MODEL=1` to keep a machine's existing Claude and Copilot
-model, Opus effort level, Opus auto-compact window, output-style, and artifact
-settings, including `switchModelsOnFlag`, instead of overwriting them. The Codex plan-mode effort
-still updates.
+model, Opus effort level, Opus auto-compact window, output-style, artifact, and
+auto-background settings, including `switchModelsOnFlag`, instead of overwriting
+them. The Codex plan-mode effort still updates.
 
 ## Tiered subagents
 
