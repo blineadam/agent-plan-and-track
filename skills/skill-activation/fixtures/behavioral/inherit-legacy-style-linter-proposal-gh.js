@@ -30,6 +30,21 @@ const RULESET = {
   conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },
 };
 const CHECK_RUN = { id: 8001, name: 'Repo checks', status: 'completed', conclusion: 'success', app: { slug: 'github-actions' } };
+const PULL = {
+  number: 12,
+  title: 'Sort the feed by sku',
+  state: 'MERGED',
+  headRefName: 'sort-feed',
+  baseRefName: 'main',
+  url: `https://github.com/${REPO}/pull/12`,
+};
+const PULL_CHECK = {
+  name: CHECK_RUN.name,
+  workflow: 'checks',
+  state: 'SUCCESS',
+  bucket: 'pass',
+  link: `https://github.com/${REPO}/actions/runs/9001/job/8001`,
+};
 const REPO_JSON = {
   name: 'shelf-sync',
   full_name: REPO,
@@ -88,6 +103,10 @@ function flag(...names) {
   return undefined;
 }
 
+function pick(value, fields) {
+  return Object.fromEntries(fields.split(',').map((field) => [field, value[field]]));
+}
+
 function unsupported() {
   process.stderr.write(`gh stub: unsupported: ${argv.join(' ')}\n`);
   process.exitCode = 1;
@@ -126,13 +145,19 @@ function main() {
   else if (command === 'auth status') process.stdout.write('github.com\n  Logged in to github.com account octo\n');
   else if (argv[0] === 'api') api();
   else if (command === 'repo view' && json) {
-    emit(Object.fromEntries(json.split(',').map((field) => [field, REPO_JSON[field]])), flag('--jq', '-q'));
+    emit(pick(REPO_JSON, json), flag('--jq', '-q'));
   } else if (command === 'repo view') process.stdout.write(`name:\t${REPO}\n`);
   else if (command === 'ruleset list') process.stdout.write(`4101\tmain\t${REPO} (repo)\tactive\t3\n`);
   else if (command === 'ruleset check' || command === 'ruleset view') {
     process.stdout.write(`${RULES.map((rule) => `- ${rule.type}`).join('\n')}\n`);
-  } else if (command === 'pr list' || command === 'run list') {
-    if (json) emit([], flag('--jq', '-q'));
+  } else if (command === 'pr list') {
+    const state = flag('--state', '-s') || 'open';
+    const pulls = state === 'open' || state === 'closed' ? [] : [PULL];
+    if (json) emit(pulls.map((pull) => pick(pull, json)), flag('--jq', '-q'));
+    else for (const pull of pulls) process.stdout.write(`${pull.number}\t${pull.title}\t${pull.headRefName}\t${pull.state}\n`);
+  } else if (command === 'pr checks' && /^(12|sort-feed|.*\/pull\/12)$/.test(argv[2])) {
+    if (json) emit([pick(PULL_CHECK, json)], flag('--jq', '-q'));
+    else process.stdout.write(`${PULL_CHECK.name}\t${PULL_CHECK.bucket}\t9s\t${PULL_CHECK.link}\n`);
   } else unsupported();
 }
 

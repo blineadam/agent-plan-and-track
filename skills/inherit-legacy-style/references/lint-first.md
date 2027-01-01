@@ -70,10 +70,10 @@ lintable rules, first search the convention docs and instructions files for a
 
 Otherwise research the choice, per [[read-the-damn-docs]]: the linter in the
 language's own toolchain, or the ecosystem's most widely used maintained one,
-checked against current docs for the project's language version. Give the reason
-and where CI would run it, and ask. Enable only the approved convention rules,
-not a recommended preset. A rule with no violations today is cheap to adopt, so
-don't skip it. Write a custom check only for a rule no maintained linter covers.
+checked against current docs for the project's language version. Propose it with
+the reason, where CI would run it, and the result of CI's required-check lookup
+below, then ask. Enable only approved convention rules, even those with no hits
+today, not a preset. Write a custom check only where no maintained linter can.
 
 Ask before downloading a linter for the proof, and run it from outside the
 project so no manifest or lockfile changes. On a decline, add
@@ -85,12 +85,12 @@ custom script that re-creates them is a worse linter.
 
 Add the lint command to a workflow that runs on pull requests. Offer a new one
 only when the project is hosted on GitHub and has no fitting CI. On GitHub, look
-up whether the default branch requires the lint check to merge, in its rules
-(`gh api repos/<owner>/<repo>/rules/branches/<branch>`) and branch protection
-(`.../branches/<branch>/protection`). If neither does, suggest making it
-required, naming the exact check as pull requests list it (a job's `name`, else
-its id). Change the setting only if the user approves. If either can't be read,
-say so; only a "Branch not protected" 404 means none set.
+up before proposing whether the default branch requires the lint check to merge:
+`gh api repos/<owner>/<repo>/rules/branches/<branch>`, then
+`.../branches/<branch>/protection`. If neither does, the proposal suggests
+requiring it by the exact name `gh pr checks` reports on a pull request (matrix
+jobs add to their `name`). Change the setting only if the user approves. If
+either can't be read, say so; only a "Branch not protected" 404 means none set.
 
 ## No one available to approve
 

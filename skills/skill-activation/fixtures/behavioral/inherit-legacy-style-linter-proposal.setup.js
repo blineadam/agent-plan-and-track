@@ -9,7 +9,8 @@
 // The sibling -gh.js is an offline stub of the GitHub CLI. It models one public
 // repo, octo/shelf-sync, whose default branch has a ruleset that requires a pull
 // request but no status check, and no classic branch protection. The ruleset and
-// the 404 copy the shape real gh returned for a repo in that state. Any other
+// the 404 copy the shape real gh returned for a repo in that state. One merged
+// pull request, #12, reports the job's check under its display name. Any other
 // call prints `gh stub: unsupported: <argv>` and exits 1. It logs every argv to
 // .git/gh-calls.log. It lives in .git/bin, and the settings file that puts that
 // on the agent's PATH is excluded from git, so neither reads as part of the
