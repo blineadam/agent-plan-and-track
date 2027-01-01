@@ -68,11 +68,23 @@ exact prose to delete. Apply only what the user approves:
 
 ## No linter in the project
 
-Suggest the ecosystem's standard linter with only the approved convention
-rules enabled, not a recommended preset. When too few rules are lintable to
-justify the dependency, say so in one line and keep them as prose. Ask before
-downloading a linter for the proof, and run it from outside the project so no
-manifest or lockfile changes.
+Hand-written check scripts don't count as a linter. Take each language that has
+lintable rules in turn. Before proposing a custom check, search the convention
+docs and instructions files for a `linter: declined` line naming that language;
+a match ends its linter proposal for good, and no other language's.
+
+Otherwise research the choice, per [[read-the-damn-docs]]: the linter in the
+language's own toolchain, or the ecosystem's most widely used maintained one,
+checked against current docs for the project's language version. Give the reason
+and where CI would run it, and ask. Enable only the approved convention rules,
+not a recommended preset. A rule with no violations today is cheap to adopt, so
+don't skip it. Write a custom check only for a rule no maintained linter covers.
+
+Ask before downloading a linter for the proof, and run it from outside the
+project so no manifest or lockfile changes. On a decline, add
+`linter: declined <linter> for <language> <YYYY-MM-DD>, keep <current checks>`
+to the convention doc and leave the rules it would have covered as prose: a
+custom script that re-creates them is a worse linter.
 
 ## CI
 
