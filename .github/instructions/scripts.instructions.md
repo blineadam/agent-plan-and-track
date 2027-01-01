@@ -9,8 +9,7 @@ Applies to the Node hook, guard, and skill scripts, the bash and PowerShell
 installers, hook wiring JSON, and CI workflows. Conventions come from
 `.ai-style-rules.md` (Golden Files: `gateguard.js`, `install.sh`,
 `lint-pr-body.js`; Naming & State-Control; DONTs), `docs/hooks.md`,
-`docs/installers.md`, `docs/models.md`, `docs/style-enforcement.md`,
-`README.md`, and `AGENTS.md`.
+`docs/installers.md`, `docs/models.md`, `README.md`, and `AGENTS.md`.
 
 ## JS hooks
 
@@ -142,11 +141,6 @@ installers, hook wiring JSON, and CI workflows. Conventions come from
   before the shell runs, not a quoted value. Pass the text through `env:`,
   write it to a file with `printf '%s'`, and read the file, as
   `pr-body-lint.yml` does with `PR_BODY`.
-- Flag a PR that adds `.github/copilot-instructions.md` to the nightly style
-  refresh workflow's diff allowlist. Every file the allowlist admits carries
-  `excludeAgent: "cloud-agent"`, and that file carries none; the risk is what
-  an unattended session writes inside the section the skill owns, which a
-  diff check can't bound.
 
 ## Shell scripts
 

@@ -123,8 +123,8 @@ come from `.ai-style-rules.md`, `AGENTS.md`, `rules/agent-guidelines.md`,
 - They live at `.github/instructions/<bucket>.instructions.md`, shaped as
   Steps 2-3 of `skills/copilot-review-instructions/SKILL.md` define. Flag a
   file that departs from that shape, including one missing
-  `excludeAgent: "cloud-agent"`: every file the nightly refresh admits
-  carries it.
+  `excludeAgent: "cloud-agent"`: these are review directives, not
+  instructions for Copilot's cloud agent.
 - Anyone may edit these files and the `# Code reviews` section of
   `.github/copilot-instructions.md` directly, with or without the skill. Flag
   a marker, header, or comment that names a skill or calls the file
